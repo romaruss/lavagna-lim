@@ -110,7 +110,8 @@ Requisiti desktop in locale: Node 22+, Rust stabile e prerequisiti Tauri 2
    ```
 2. Il workflow `release` (su tag `v*`) produce:
    - GitHub Release con installer Windows (`msi`, `-setup.exe`, exe portable),
-     Linux (`.deb`, `.AppImage`), macOS (`.dmg`) e `lavagna-web-vX.Y.Z.zip`;
+     Linux (`.deb`, `.rpm`, `.AppImage`, pacchetto pacman), macOS (`.dmg`) e
+     `lavagna-web-vX.Y.Z.zip`;
    - artifact del run per ogni piattaforma.
    La versione del tag viene verificata contro `package.json` prima della pubblicazione.
 3. Push su `main` → `deploy-web` pubblica automaticamente la web standalone su
