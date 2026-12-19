@@ -1,35 +1,39 @@
-export type DesktopListener = (enabled: boolean) => void;
-
 type InvokeFn = <T>(cmd: string, args?: Record<string, unknown>) => Promise<T>;
 type ListenFn = (
   event: string,
   handler: (event: { payload: unknown }) => void,
 ) => Promise<() => void>;
 
-export const isDesktop = (): boolean =>
-  typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
-
-let invokePromise: Promise<InvokeFn> | null = null;
-let listenPromise: Promise<ListenFn> | null = null;
-
-async function getInvoke(): Promise<InvokeFn> {
-  if (!invokePromise) {
-    invokePromise = import('@tauri-apps/api/core').then((mod) => mod.invoke as InvokeFn);
-  }
-  return invokePromise;
+interface TauriGlobal {
+  core?: { invoke?: InvokeFn };
+  event?: { listen?: ListenFn };
+  invoke?: InvokeFn;
 }
 
-async function getListen(): Promise<ListenFn> {
-  if (!listenPromise) {
-    listenPromise = import('@tauri-apps/api/event').then((mod) => mod.listen as ListenFn);
-  }
-  return listenPromise;
+export type DesktopListener = (enabled: boolean) => void;
+
+function getTauri(): TauriGlobal | null {
+  if (typeof window === 'undefined') return null;
+  const host = window as unknown as { __TAURI__?: TauriGlobal };
+  return host.__TAURI__ ?? null;
 }
+
+/**
+ * Rileva l'esecuzione dentro il guscio Tauri (desktop).
+ * Non servono pacchetti esterni: in build desktop il guscio espone
+ * `window.__TAURI__` (withGlobalTauri), mentre nel browser non esiste.
+ */
+export const isDesktop = (): boolean => {
+  if (typeof window === 'undefined') return false;
+  const tauri = getTauri();
+  return Boolean(tauri?.core?.invoke ?? tauri?.invoke) || '__TAURI_INTERNALS__' in window;
+};
 
 async function call<T>(cmd: string, args?: Record<string, unknown>): Promise<T | null> {
   if (!isDesktop()) return null;
   try {
-    const invoke = await getInvoke();
+    const invoke = getTauri()?.core?.invoke ?? getTauri()?.invoke;
+    if (!invoke) return null;
     return await invoke<T>(cmd, args);
   } catch (error) {
     console.warn(`[desktop] comando "${cmd}" non riuscito`, error);
@@ -65,7 +69,8 @@ export async function quitApp(): Promise<void> {
 export async function onToggleClickThrough(listener: DesktopListener): Promise<() => void> {
   if (!isDesktop()) return () => undefined;
   try {
-    const listen = await getListen();
+    const listen = getTauri()?.event?.listen;
+    if (!listen) return () => undefined;
     return await listen('lavagna://click-through', (event) => {
       listener(event.payload === true);
     });

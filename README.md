@@ -1,58 +1,64 @@
 # Lavagna LIM
 
-Lavagna interattiva **desktop** per LIM, derivata integralmente dalla lavagna di
-`sito-scuola-vibe` (stesse funzionalità, stesso codice Vue) e incapsulata in
-un'applicazione nativa leggera capace di mostrarsi **trasparente, sempre in
-primo piano e click-through** sopra le altre applicazioni.
+Lavagna interattiva **multi-piattaforma** per LIM, scuola, tablet e PC.
+Un unico codice (Vue 3 + Vite + Pinia + Tauri 2) che diventa:
 
-## Tecnologia scelta: Tauri 2
+- **web app standalone**: https://romaruss.github.io/lavagna-lim/
+- **sidecar** del sito `sito-scuola-vibe` (rotta `/lavagna`)
+- **eseguibile desktop** Windows, Linux e macOS (trasparente, sempre in primo
+  piano, click-through sulle applicazioni sottostanti)
 
-| Esigenza | Perché Tauri 2 |
+## Architettura: una sola fonte di verità
+
+Questo repository è la fonte di verità della lavagna:
+
+```
+lavagna-lim/
+├─ src/                      codice condiviso (Vue, store, render, geometria, storage)
+├─ index.html / vite.config.ts  entry e build web standalone
+├─ scripts/set-version.mjs   allinea versione in package.json, Cargo.toml, tauri.conf.json
+├─ src-tauri/                guscio desktop Tauri 2
+└─ .github/workflows/
+   ├─ ci.yml                 type-check, build web, cargo check
+   ├─ release.yml            installer Win/Linux/Mac + zip web + GitHub Release
+   └─ deploy-web.yml         pubblicazione web standalone su GitHub Pages
+```
+
+Il sito `sito-scuola-vibe` consuma lo stesso sorgente tramite un **git
+submodule** in `packages/lavagna`; la rotta `/lavagna` importa
+`@lavagna/LavagnaApp.vue` come prima, senza copie duplicate.
+
+### Aggiornare il sito a una nuova versione della lavagna
+
+```sh
+# nel repo sito-scuola-vibe
+git submodule update --init --recursive   # primo clone
+cd packages/lavagna
+git fetch --tags
+git checkout v1.2.3                       # tag rilasciato
+cd ../..
+git add packages/lavagna
+git commit -m "Aggiorna lavagna a v1.2.3"
+```
+
+In alternativa il puntatore del submodule può essere aggiornato automaticamente
+da Renovate/Dependabot.
+
+### Perché Tauri 2
+
+| Esigenza | Come |
 | --- | --- |
 | Trasparenza reale della finestra | Finestra nativa con alpha (`transparent: true`) |
 | Operare sulle app sottostanti | `set_ignore_cursor_events(true)` a livello di sistema operativo |
 | Sempre sopra le altre app | `alwaysOnTop` / `setAlwaysOnTop` nativo |
-| Software leggero e reattivo | Usa la WebView di sistema (WebView2 su Windows), binario di pochi MB e RAM molto bassa |
-| Riuso del codice esistente | Il frontend resta Vue 3 + Vite + Pinia: nessuna riscrittura |
-| LIM scolastiche | Windows 10/11 con WebView2 già presente; installabile come MSI/EXE |
+| Software leggero | WebView di sistema (WebView2 su Windows), binario di pochi MB |
+| Codice condiviso con il web | Stesso frontend Vue, funzioni native attivate solo se `isDesktop()` |
 
-Alternative valutate:
-
-- **Pagina web / PWA**: una pagina non può rendere trasparente la propria
-  finestra sopra il sistema operativo né ricevere clic "attraverso" essa.
-- **Electron**: funziona, ma pesa ~150-250 MB, usa più RAM e ha tempi di avvio
-  più lunghi; meno adatto a una LIM.
-
-> Nota: il frontend continua a funzionare anche come normale web app
-> (`npm run dev` / `npm run build`). Le funzioni native si attivano solo
-> nell'eseguibile Tauri, rilevato tramite `src/desktop.ts`.
-
-## Struttura
-
-```
-lavagna-lim/
-├─ src/                      # codice della lavagna (copiato e adattato)
-│  ├─ LavagnaApp.vue         # orchestratore + controlli desktop
-│  ├─ LavagnaWorkspace.vue   # area di lavoro, profili, salvataggi
-│  ├─ WhiteboardStage.vue    # canvas, penna, touch, forme, strumenti
-│  ├─ components/            # toolbar, opzioni, libreria, profili, strumenti classe
-│  ├─ desktop.ts             # bridge Tauri (click-through, always-on-top, ecc.)
-│  ├─ store.ts / render.ts / geometry.ts / storage.ts / library.ts / ...
-│  └─ transparent.css        # trasparenza CSS della pagina
-├─ src-tauri/                # guscio desktop nativo
-│  ├─ src/lib.rs             # comandi nativi + scorciatoie globali
-│  ├─ src/main.rs
-│  ├─ tauri.conf.json        # finestra trasparente, senza cornice, sempre sopra
-│  ├─ capabilities/default.json
-│  └─ icons/
-├─ index.html
-├─ vite.config.ts
-└─ package.json
-```
+Il bridge desktop (`src/desktop.ts`) usa l'API globale di Tauri
+(`withGlobalTauri: true` → `window.__TAURI__`), quindi **non servono dipendenze
+extra** quando il sorgente viene compilato dal sito o in versione web.
 
 ## Funzionalità
-
-Tutte le funzioni della lavagna originale, più i controlli desktop:
 
 - Penna, evidenziatore, gomma, **mouse** (canvas trasparente ai clic),
   selezione, mano, forme, testo, immagini, sfondi e pagine multiple.
@@ -61,74 +67,66 @@ Tutte le funzioni della lavagna originale, più i controlli desktop:
 - Salvataggi locali IndexedDB con profili, salvataggio giornaliero e cronologia.
 - Modalità 2 utenti con due lavagne indipendenti.
 - Strumenti di classe (dado, numero, tenda, timer).
-- **Desktop / LIM**:
-  - **Sfondo trasparente**: rende trasparenti foglio e contenitori, mostrando
-    ciò che sta dietro alla finestra.
-  - **Click-through**: la finestra ignora i clic del mouse, che raggiungono le
-    applicazioni sottostanti. Riattivabile con la scorciatoia globale.
-  - **Sempre sopra**: mantiene la lavagna in primo piano.
-  - Finestra **senza cornice** con maniglia di trascinamento in alto.
-  - **Riduci / Chiudi** integrati nella barra dei controlli.
+- **Desktop / LIM**: sfondo trasparente, click-through, sempre in primo piano,
+  finestra senza cornice con maniglia di trascinamento, riduci/chiudi.
 
-### Sfondi trasparenti e gesto rapido
-
-I pulsanti **Sfondo trasparente**, **Click-through** e **Sempre sopra** si
-trovano nella barra dei controlli in alto (sempre visibile in desktop).
-
-### Scorciatoie globali (funzionano anche con altre app in primo piano)
+### Scorciatoie globali (desktop)
 
 | Scorciatoia | Azione |
 | --- | --- |
 | `Ctrl+Shift+M` | Attiva/disattiva click-through |
 | `Ctrl+Shift+H` | Nasconde/mostra la finestra della lavagna |
 
-Quando il click-through è attivo compare un piccolo badge in alto:
-`Click-through attivo · premi Ctrl+Shift+M per tornare a disegnare`.
-
-## Requisiti di sviluppo
-
-- Node.js ≥ 22
-- Rust stabile (`rustup`) con Cargo
-- Prerequisiti di sistema Tauri 2:
-  - **Windows**: Visual Studio Build Tools (C++), WebView2
-  - **Linux**: `webkit2gtk-4.1`, `librsvg2-dev`, `libayatana-appindicator3-dev`, `build-essential`
-  - **macOS**: Xcode Command Line Tools
-
 ## Comandi
 
 ```sh
 npm install
 
-# solo frontend (web / browser)
-npm run dev
-npm run build
+# web standalone
+npm run dev               # sviluppo
+npm run build             # output in dist/
 
-# app desktop in sviluppo (Vite + Tauri)
-npm run desktop:dev
+# desktop (Tauri)
+npm run desktop:dev       # sviluppo finestra nativa
+npm run desktop:build     # installer/eseguibili in src-tauri/target/release/bundle/
 
-# build dell'eseguibile/installer nativo
-npm run desktop:build
+# manutenzione
+npm run type-check
+npm run version:set -- 1.2.3   # aggiorna package.json, Cargo.toml, Cargo.lock, tauri.conf.json
 ```
 
-Gli artefatti di `npm run desktop:build` si trovano in
-`src-tauri/target/release/bundle/` (es. `msi`/`nsis` su Windows).
+Requisiti desktop in locale: Node 22+, Rust stabile e prerequisiti Tauri 2
+(Windows: VS Build Tools C++ + WebView2; Linux: `webkit2gtk-4.1-dev`,
+`libappindicator3-dev`, `librsvg2-dev`, `patchelf`; macOS: Xcode CLT).
 
-Per produrre gli eseguibili senza compilare in locale è incluso un workflow
-GitHub Actions (`.github/workflows/build-desktop.yml`) che genera gli artefatti
-Windows, macOS e Linux.
+## Release e deploy
+
+1. Aggiorna la versione e crea il commit:
+   ```sh
+   npm run version:set -- 1.2.3
+   git commit -am "Rilascia v1.2.3"
+   git tag v1.2.3
+   git push origin main --follow-tags
+   ```
+2. Il workflow `release` (su tag `v*`) produce:
+   - GitHub Release con installer Windows (`msi`, `-setup.exe`, exe portable),
+     Linux (`.deb`, `.AppImage`), macOS (`.dmg`) e `lavagna-web-vX.Y.Z.zip`;
+   - artifact del run per ogni piattaforma.
+   La versione del tag viene verificata contro `package.json` prima della pubblicazione.
+3. Push su `main` → `deploy-web` pubblica automaticamente la web standalone su
+   GitHub Pages.
+4. Ogni PR/push su `main` → `ci` esegue type-check, build web e `cargo check`.
+
+Gli eseguibili non sono firmati: al primo avvio Windows SmartScreen può chiedere
+"Ulteriori informazioni" → "Esegui comunque"; su macOS Gatekeeper può richiedere
+l'apertura tramite clic destro → Apri.
 
 ## Note e limiti
 
-- Su Windows il click-through e la finestra trasparente funzionano con il
-  compositor nativo (DWM). Su Linux la trasparenza richiede un compositor
-  attivo; su Wayland le scorciatoie globali e la trasparenza possono variare in
-  base al desktop environment.
+- Su Windows trasparenza e click-through usano il compositor nativo (DWM); su
+  Linux serve un compositor attivo e su Wayland alcune funzioni possono variare.
 - Le scorciatoie globali restano registrate finché l'app è in esecuzione.
-- I salvataggi restano locali (IndexedDB della WebView), come nella versione
-  web: nessun dato viene inviato in rete.
-- Se il click-through viene attivato e il sistema non registra le scorciatoie
-  globali, chiudere l'app dal sistema e riavviarla (lo stato non è persistente).
-
-## Licenza
-
-Codice derivato dal progetto `sito-scuola-vibe` della stessa scuola.
+- I salvataggi restano locali (IndexedDB della WebView): nessun dato lascia il
+  dispositivo.
+- Se il click-through viene attivato e le scorciatoie globali non sono
+  disponibili nel sistema, chiudere e riavviare l'app (lo stato non è persistente).

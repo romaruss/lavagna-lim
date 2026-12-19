@@ -11,10 +11,10 @@
     "type-check": "vue-tsc --noEmit",
     "tauri": "tauri",
     "desktop:dev": "tauri dev",
-    "desktop:build": "tauri build"
+    "desktop:build": "tauri build",
+    "version:set": "node scripts/set-version.mjs"
   },
   "dependencies": {
-    "@tauri-apps/api": "^2.9.0",
     "pinia": "^2.3.1",
     "vue": "^3.5.46"
   },
