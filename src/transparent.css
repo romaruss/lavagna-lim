@@ -1,0 +1,14 @@
+html.lavagna-transparent,
+html.lavagna-transparent body,
+html.lavagna-transparent #app,
+html.lavagna-transparent .app-shell,
+html.lavagna-transparent .app-frame,
+html.lavagna-transparent .app-content,
+html.lavagna-transparent .page-wrap {
+  background: transparent !important;
+  background-image: none !important;
+}
+
+html.lavagna-transparent body {
+  background-attachment: initial !important;
+}
