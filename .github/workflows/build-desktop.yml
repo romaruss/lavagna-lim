@@ -51,5 +51,15 @@ jobs:
           releaseName: 'Lavagna LIM ${{ github.ref_name }}'
           releaseDraft: true
           prerelease: false
-          uploadWorkflowArtifacts: true
           args: ${{ matrix.args }}
+
+      - name: Carica artefatti build
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lavagna-lim-${{ matrix.platform }}
+          path: |
+            src-tauri/target/release/bundle/**
+            src-tauri/target/release/lavagna-lim
+            src-tauri/target/release/lavagna-lim.exe
+          if-no-files-found: warn
