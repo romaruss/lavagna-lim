@@ -14,6 +14,7 @@ import {
 } from '../constants';
 import type { GeometryInstrumentKind, ShapeKind, TextFont } from '../types';
 import { useWhiteboardStore } from '../store';
+import { t } from '../i18n';
 
 type ToolPanel = 'pen' | 'highlighter' | 'eraser' | 'shapes' | 'text' | 'geometry';
 
@@ -40,17 +41,17 @@ const FILL_COLORS = [
 const panelTitle = computed(() => {
   switch (props.panel) {
     case 'pen':
-      return 'Penna';
+      return t('panel.pen');
     case 'highlighter':
-      return 'Evidenziatore';
+      return t('panel.highlighter');
     case 'eraser':
-      return 'Gomma';
+      return t('panel.eraser');
     case 'shapes':
-      return 'Forme';
+      return t('panel.shapes');
     case 'text':
-      return 'Testo';
+      return t('panel.text');
     case 'geometry':
-      return 'Strumenti geometrici';
+      return t('panel.geometry');
     default:
       return '';
   }
@@ -68,10 +69,25 @@ function selectShape(kind: ShapeKind): void {
   if (store.activeTool !== 'shapes') store.setActiveTool('shapes');
 }
 
+function geometryLabel(kind: GeometryInstrumentKind): string {
+  const item = GEOMETRY_INSTRUMENTS.find((entry) => entry.value === kind);
+  return item ? t(item.labelKey) : '';
+}
+
+function geometryIcon(kind: GeometryInstrumentKind): string {
+  return GEOMETRY_INSTRUMENTS.find((entry) => entry.value === kind)?.icon ?? '';
+}
+
 function addGeometryInstrument(kind: GeometryInstrumentKind): void {
   const instrument = store.addInstrument(kind);
   const preset = GEOMETRY_INSTRUMENTS.find((item) => item.value === kind);
-  emit('notify', `${preset?.label ?? 'Strumento'} aggiunto sul foglio`, 'success');
+  emit(
+    'notify',
+    t('options.instrumentAdded', {
+      name: preset ? t(preset.labelKey) : t('options.instrumentFallback'),
+    }),
+    'success',
+  );
   if (!instrument) return;
 }
 
@@ -85,36 +101,36 @@ function setTextFont(font: TextFont): void {
 
 function clearPage(): void {
   if (!store.activePage.objects.length) return;
-  if (!window.confirm('Cancellare tutti gli elementi di questa pagina?')) return;
+  if (!window.confirm(t('options.confirmClearPage'))) return;
   store.clearActivePage();
-  emit('notify', 'Pagina svuotata', 'success');
+  emit('notify', t('options.pageCleared'), 'success');
 }
 
 function straightenHandwriting(): void {
   const changed = store.straightenSelectedStrokes();
   if (!changed) {
-    emit('notify', 'Seleziona una scritta a penna da rettificare', 'error');
+    emit('notify', t('options.straightenNoStroke'), 'error');
     return;
   }
-  emit('notify', 'Scrittura rettificata', 'success');
+  emit('notify', t('options.straightened'), 'success');
 }
 
 function convertToTypedText(): void {
   if (!store.selectedObjects.length) {
-    emit('notify', 'Seleziona gli elementi da convertire in testo', 'error');
+    emit('notify', t('options.convertNoSelection'), 'error');
     return;
   }
   const suggested = store.selectedObjects
     .filter((object) => object.type === 'text')
     .map((object) => (object.type === 'text' ? object.text : ''))
     .join(' ');
-  const value = window.prompt('Testo da inserire nel riquadro tipografico', suggested);
+  const value = window.prompt(t('options.convertPrompt'), suggested);
   if (value === null) return;
   if (!store.replaceSelectedWithText(value)) {
-    emit('notify', 'Inserisci un testo per convertire la selezione', 'error');
+    emit('notify', t('options.convertEmpty'), 'error');
     return;
   }
-  emit('notify', 'Scrittura convertita in testo', 'success');
+  emit('notify', t('options.converted'), 'success');
 }
 </script>
 
@@ -122,7 +138,7 @@ function convertToTypedText(): void {
   <div
     class="pointer-events-auto flex max-w-full items-center gap-2 overflow-x-auto overscroll-contain rounded-3xl border border-white/80 bg-white/95 p-2 shadow-2xl backdrop-blur"
     role="toolbar"
-    aria-label="Barra strumenti secondaria"
+    :aria-label="t('options.aria')"
     @pointerdown.stop
     @dblclick.stop
     @wheel.stop
@@ -136,8 +152,8 @@ function convertToTypedText(): void {
         class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-base font-bold text-slate-500 transition hover:bg-slate-100"
         :class="advanced ? 'bg-brand-100 text-brand-700' : ''"
         :aria-expanded="advanced"
-        aria-label="Opzioni avanzate"
-        title="Opzioni avanzate"
+        :aria-label="t('options.advanced')"
+        :title="t('options.advanced')"
         @click="advanced = !advanced"
       >
         ⋯
@@ -145,8 +161,8 @@ function convertToTypedText(): void {
       <button
         type="button"
         class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-slate-100 text-base font-bold text-slate-600 transition hover:bg-slate-200"
-        aria-label="Chiudi pannello"
-        title="Chiudi barra secondaria"
+        :aria-label="t('options.closeAria')"
+        :title="t('options.closeTitle')"
         @click="emit('close')"
       >
         ×
@@ -158,7 +174,7 @@ function convertToTypedText(): void {
     <template v-if="panel === 'pen'">
       <div class="flex shrink-0 items-center gap-1.5">
         <span class="text-[10px] font-bold uppercase tracking-wide text-slate-500">
-          Colore
+          {{ t('options.color') }}
         </span>
         <div class="flex items-center gap-1">
           <button
@@ -172,7 +188,7 @@ function convertToTypedText(): void {
                 : 'border-slate-200'
             "
             :style="{ backgroundColor: color }"
-            :aria-label="`Colore penna ${color}`"
+            :aria-label="t('options.penColorAria', { color })"
             :title="color"
             @click="store.updateSettings({ penColor: color })"
           />
@@ -180,7 +196,7 @@ function convertToTypedText(): void {
       </div>
       <div class="flex shrink-0 items-center gap-1.5">
         <span class="text-[10px] font-bold uppercase tracking-wide text-slate-500">
-          Spessore
+          {{ t('options.thickness') }}
         </span>
         <div class="flex items-center gap-1">
           <button
@@ -199,7 +215,7 @@ function convertToTypedText(): void {
               class="block w-6 rounded-full bg-slate-800"
               :style="{ height: `${Math.min(9, width.value)}px` }"
             />
-            {{ width.label }}
+            {{ t(width.labelKey) }}
           </button>
         </div>
       </div>
@@ -208,12 +224,12 @@ function convertToTypedText(): void {
         class="flex shrink-0 items-center gap-2 border-l border-slate-200 pl-2"
       >
         <label class="flex items-center gap-1.5 text-[11px] font-bold text-slate-600">
-          Altro colore
+          {{ t('options.otherColor') }}
           <input
             type="color"
             class="h-7 w-9 cursor-pointer rounded border-0 bg-transparent p-0"
             :value="store.settings.penColor"
-            aria-label="Colore penna personalizzato"
+            :aria-label="t('options.customPenColor')"
             @input="
               store.updateSettings({ penColor: ($event.target as HTMLInputElement).value })
             "
@@ -225,7 +241,7 @@ function convertToTypedText(): void {
     <template v-else-if="panel === 'highlighter'">
       <div class="flex shrink-0 items-center gap-1.5">
         <span class="text-[10px] font-bold uppercase tracking-wide text-slate-500">
-          Colore
+          {{ t('options.color') }}
         </span>
         <div class="flex items-center gap-1">
           <button
@@ -239,7 +255,7 @@ function convertToTypedText(): void {
                 : 'border-slate-200'
             "
             :style="{ backgroundColor: color }"
-            :aria-label="`Colore evidenziatore ${color}`"
+            :aria-label="t('options.highlighterColorAria', { color })"
             :title="color"
             @click="store.updateSettings({ highlighterColor: color })"
           />
@@ -247,7 +263,7 @@ function convertToTypedText(): void {
       </div>
       <div class="flex shrink-0 items-center gap-1.5">
         <span class="text-[10px] font-bold uppercase tracking-wide text-slate-500">
-          Spessore
+          {{ t('options.thickness') }}
         </span>
         <div class="flex items-center gap-1">
           <button
@@ -266,7 +282,7 @@ function convertToTypedText(): void {
               class="block w-7 rounded-full bg-yellow-300"
               :style="{ height: `${Math.max(5, width.value / 2.5)}px` }"
             />
-            {{ width.label }}
+            {{ t(width.labelKey) }}
           </button>
         </div>
       </div>
@@ -275,12 +291,12 @@ function convertToTypedText(): void {
         class="flex shrink-0 items-center gap-2 border-l border-slate-200 pl-2"
       >
         <label class="flex items-center gap-1.5 text-[11px] font-bold text-slate-600">
-          Altro colore
+          {{ t('options.otherColor') }}
           <input
             type="color"
             class="h-7 w-9 cursor-pointer rounded border-0 bg-transparent p-0"
             :value="store.settings.highlighterColor"
-            aria-label="Colore evidenziatore personalizzato"
+            :aria-label="t('options.customHighlighterColor')"
             @input="
               store.updateSettings({
                 highlighterColor: ($event.target as HTMLInputElement).value,
@@ -294,7 +310,7 @@ function convertToTypedText(): void {
     <template v-else-if="panel === 'eraser'">
       <div class="flex shrink-0 items-center gap-1.5">
         <span class="text-[10px] font-bold uppercase tracking-wide text-slate-500">
-          Dimensione
+          {{ t('options.size') }}
         </span>
         <div class="flex items-center gap-1">
           <button
@@ -316,7 +332,7 @@ function convertToTypedText(): void {
                 height: `${Math.min(26, Math.max(9, size.value * 0.45))}px`,
               }"
             />
-            {{ size.label }}
+            {{ t(size.labelKey) }}
           </button>
         </div>
       </div>
@@ -330,7 +346,7 @@ function convertToTypedText(): void {
           :disabled="!store.activePage.objects.length"
           @click="clearPage"
         >
-          Cancella tutta la pagina
+          {{ t('options.clearPage') }}
         </button>
       </div>
     </template>
@@ -347,16 +363,16 @@ function convertToTypedText(): void {
               ? 'border-brand-500 bg-brand-50 text-brand-700'
               : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
           "
-          :title="shape.label"
+          :title="t(shape.labelKey)"
           @click="selectShape(shape.value)"
         >
           <span class="text-base leading-none" aria-hidden="true">{{ shape.icon }}</span>
-          {{ shape.label }}
+          {{ t(shape.labelKey) }}
         </button>
       </div>
       <div class="flex shrink-0 items-center gap-1.5">
         <span class="text-[10px] font-bold uppercase tracking-wide text-slate-500">
-          Bordo
+          {{ t('options.border') }}
         </span>
         <div class="flex items-center gap-1">
           <button
@@ -370,7 +386,7 @@ function convertToTypedText(): void {
                 : 'border-slate-200'
             "
             :style="{ backgroundColor: color }"
-            :aria-label="`Colore bordo ${color}`"
+            :aria-label="t('options.borderColorAria', { color })"
             @click="store.updateSettings({ shapeColor: color })"
           />
         </div>
@@ -383,7 +399,7 @@ function convertToTypedText(): void {
           type="color"
           class="h-7 w-9 cursor-pointer rounded border-0 bg-transparent p-0"
           :value="store.settings.shapeColor"
-          aria-label="Colore bordo personalizzato"
+          :aria-label="t('options.customBorderColor')"
           @input="
             store.updateSettings({ shapeColor: ($event.target as HTMLInputElement).value })
           "
@@ -401,7 +417,7 @@ function convertToTypedText(): void {
             "
             @click="store.updateSettings({ shapeStrokeWidth: width.value })"
           >
-            {{ width.label }}
+            {{ t(width.labelKey) }}
           </button>
         </div>
         <label class="flex min-h-8 shrink-0 cursor-pointer items-center gap-1.5 px-1">
@@ -416,7 +432,7 @@ function convertToTypedText(): void {
             "
           />
           <span class="whitespace-nowrap text-[10px] font-bold text-slate-700">
-            Riempi
+            {{ t('options.fill') }}
           </span>
         </label>
         <div v-if="store.settings.shapeFill" class="flex items-center gap-1">
@@ -431,14 +447,14 @@ function convertToTypedText(): void {
                 : 'border-slate-200'
             "
             :style="{ backgroundColor: color }"
-            :aria-label="`Colore riempimento ${color}`"
+            :aria-label="t('options.fillColorAria', { color })"
             @click="store.updateSettings({ shapeFillColor: color })"
           />
           <input
             type="color"
             class="h-6 w-8 cursor-pointer rounded border-0 bg-transparent p-0"
             :value="store.settings.shapeFillColor"
-            aria-label="Colore riempimento personalizzato"
+            :aria-label="t('options.customFillColor')"
             @input="
               store.updateSettings({
                 shapeFillColor: ($event.target as HTMLInputElement).value,
@@ -452,7 +468,7 @@ function convertToTypedText(): void {
     <template v-else-if="panel === 'text'">
       <div class="flex shrink-0 items-center gap-1.5">
         <span class="text-[10px] font-bold uppercase tracking-wide text-slate-500">
-          Carattere
+          {{ t('options.font') }}
         </span>
         <div class="flex items-center gap-1">
           <button
@@ -471,13 +487,13 @@ function convertToTypedText(): void {
             }"
             @click="setTextFont(font.value)"
           >
-            {{ font.label }}
+            {{ t(font.labelKey) }}
           </button>
         </div>
       </div>
       <div class="flex shrink-0 items-center gap-1.5">
         <span class="text-[10px] font-bold uppercase tracking-wide text-slate-500">
-          Dimensione
+          {{ t('options.size') }}
         </span>
         <div class="flex items-center gap-1">
           <button
@@ -492,7 +508,7 @@ function convertToTypedText(): void {
             "
             @click="store.updateSettings({ textSize: size.value })"
           >
-            {{ size.label }}
+            {{ t(size.labelKey) }}
           </button>
         </div>
       </div>
@@ -512,14 +528,14 @@ function convertToTypedText(): void {
                 : 'border-slate-200'
             "
             :style="{ backgroundColor: color }"
-            :aria-label="`Colore testo ${color}`"
+            :aria-label="t('options.textColorAria', { color })"
             @click="store.updateSettings({ textColor: color })"
           />
           <input
             type="color"
             class="h-7 w-9 cursor-pointer rounded border-0 bg-transparent p-0"
             :value="store.settings.textColor"
-            aria-label="Colore testo personalizzato"
+            :aria-label="t('options.customTextColor')"
             @input="
               store.updateSettings({ textColor: ($event.target as HTMLInputElement).value })
             "
@@ -531,7 +547,7 @@ function convertToTypedText(): void {
           :disabled="!store.selectedObjects.some((object) => object.type === 'stroke')"
           @click="straightenHandwriting"
         >
-          Rettifica scritta
+          {{ t('options.straighten') }}
         </button>
         <button
           type="button"
@@ -539,7 +555,7 @@ function convertToTypedText(): void {
           :disabled="!store.selectedObjects.length"
           @click="convertToTypedText"
         >
-          Converti in testo
+          {{ t('options.convertToText') }}
         </button>
       </div>
     </template>
@@ -551,14 +567,14 @@ function convertToTypedText(): void {
           :key="item.value"
           type="button"
           class="flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2 text-left text-[10px] font-bold text-slate-700 transition hover:border-brand-300 hover:bg-brand-50"
-          :aria-label="`Aggiungi ${item.label}`"
-          :title="`Aggiungi ${item.label}`"
+          :aria-label="t('options.addGeometryAria', { name: t(item.labelKey) })"
+          :title="t('options.addGeometryAria', { name: t(item.labelKey) })"
           @click="addGeometryInstrument(item.value)"
         >
           <span class="text-base" aria-hidden="true">{{ item.icon }}</span>
           <span class="flex flex-col leading-tight">
-            <span>{{ item.label }}</span>
-            <span class="text-[8px] font-semibold text-slate-400">Aggiungi</span>
+            <span>{{ t(item.labelKey) }}</span>
+            <span class="text-[8px] font-semibold text-slate-400">{{ t('options.add') }}</span>
           </span>
         </button>
       </div>
@@ -582,21 +598,17 @@ function convertToTypedText(): void {
             @click="selectGeometryTool(instrument.kind)"
           >
             <span aria-hidden="true">
-              {{
-                GEOMETRY_INSTRUMENTS.find((item) => item.value === instrument.kind)?.icon
-              }}
+              {{ geometryIcon(instrument.kind) }}
             </span>
             <span class="whitespace-nowrap">
-              {{
-                GEOMETRY_INSTRUMENTS.find((item) => item.value === instrument.kind)?.label
-              }}
+              {{ geometryLabel(instrument.kind) }}
             </span>
           </button>
           <button
             type="button"
             class="flex h-6 w-6 items-center justify-center rounded-lg text-sm text-slate-400 transition hover:bg-red-50 hover:text-red-600"
-            :aria-label="`Rimuovi ${instrument.kind}`"
-            title="Rimuovi strumento"
+            :aria-label="t('options.removeInstrumentAria', { name: geometryLabel(instrument.kind) })"
+            :title="t('options.removeInstrument')"
             @click="store.removeInstrument(instrument.id)"
           >
             ×
@@ -607,8 +619,7 @@ function convertToTypedText(): void {
         v-if="advanced"
         class="max-w-64 shrink-0 whitespace-normal border-l border-slate-200 pl-2 text-[10px] leading-tight text-slate-500"
       >
-        Trascina i comandi bianchi: viola per ruotare, blu per scala/apertura, rosso per
-        rimuovere. Con penna o evidenziatore il tratto si aggancia al bordo.
+        {{ t('options.geometryHint') }}
       </div>
     </template>
   </div>

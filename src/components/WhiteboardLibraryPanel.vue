@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted } from 'vue';
+import { t, tc, localeTag } from '../i18n';
 import { formatDayHeading } from '../library';
 import type { WhiteboardProfile, WhiteboardSaveSummary } from '../types';
 
@@ -42,18 +43,10 @@ const groups = computed(() => {
 function formatUpdated(value: string): string {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return '';
-  return new Intl.DateTimeFormat('it-IT', {
+  return new Intl.DateTimeFormat(localeTag.value, {
     hour: '2-digit',
     minute: '2-digit',
   }).format(date);
-}
-
-function objectLabel(count: number): string {
-  return count === 1 ? '1 elemento' : `${count} elementi`;
-}
-
-function pageLabel(count: number): string {
-  return count === 1 ? '1 pagina' : `${count} pagine`;
 }
 
 function onKeydown(event: KeyboardEvent): void {
@@ -80,23 +73,23 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
         <div class="flex items-start justify-between gap-3 border-b border-slate-100 p-4 sm:p-5">
           <div class="min-w-0">
             <p class="text-[11px] font-bold uppercase tracking-wider text-brand-600">
-              {{ profile ? profile.name : 'Lavagna interattiva' }}
+              {{ profile ? profile.name : t('app.workspaceTitle') }}
             </p>
             <h2
               id="whiteboard-library-title"
               class="font-display text-xl font-bold text-brand-700 sm:text-2xl"
             >
-              Salvataggi
+              {{ t('library.title') }}
             </h2>
             <p class="mt-1 text-xs font-semibold text-slate-500">
-              Conservati solo su questo dispositivo e browser.
+              {{ t('library.subtitle') }}
             </p>
           </div>
           <button
             type="button"
             class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-600 transition hover:bg-slate-200"
-            aria-label="Chiudi salvataggi"
-            title="Chiudi"
+            :aria-label="t('library.closeAria')"
+            :title="t('library.closeTitle')"
             @click="emit('close')"
           >
             <svg
@@ -120,7 +113,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
             :disabled="busy || !profile"
             @click="emit('new-save')"
           >
-            Nuovo salvataggio
+            {{ t('library.newSave') }}
           </button>
           <button
             type="button"
@@ -128,10 +121,10 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
             :disabled="busy"
             @click="emit('switch-profile')"
           >
-            Cambia profilo
+            {{ t('library.switchProfile') }}
           </button>
           <span class="ml-auto text-xs font-semibold text-slate-400">
-            {{ saves.length === 1 ? '1 salvataggio' : `${saves.length} salvataggi` }}
+            {{ tc('library.saveCount', saves.length) }}
           </span>
         </div>
 
@@ -140,7 +133,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
             v-if="!groups.length"
             class="rounded-2xl border border-dashed border-slate-200 bg-slate-50 p-6 text-center text-sm font-semibold text-slate-500"
           >
-            Nessun salvataggio per questo profilo.
+            {{ t('library.empty') }}
           </div>
 
           <div v-else class="space-y-5">
@@ -174,18 +167,19 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
                             : 'bg-amber-100 text-amber-700'
                         "
                       >
-                        {{ save.kind === 'daily' ? 'Automatico' : 'Manuale' }}
+                        {{ save.kind === 'daily' ? t('library.kindDaily') : t('library.kindManual') }}
                       </span>
                       <span
                         v-if="save.id === activeSaveId"
                         class="rounded-full bg-brand-600 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white"
                       >
-                        Aperto
+                        {{ t('library.openBadge') }}
                       </span>
                     </div>
                     <p class="mt-1 text-xs font-semibold text-slate-400">
-                      {{ pageLabel(save.pageCount) }} · {{ objectLabel(save.objectCount) }} ·
-                      aggiornato alle {{ formatUpdated(save.updatedAt) }}
+                      {{ tc('library.pageCount', save.pageCount) }} ·
+                      {{ tc('library.objectCount', save.objectCount) }} ·
+                      {{ t('library.updatedAt', { time: formatUpdated(save.updatedAt) }) }}
                     </p>
                   </div>
 
@@ -195,16 +189,16 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
                       type="button"
                       class="min-h-10 rounded-xl bg-brand-50 px-3 text-xs font-bold text-brand-700 transition hover:bg-brand-100 disabled:opacity-50"
                       :disabled="busy"
-                      :aria-label="`Apri ${save.title}`"
+                      :aria-label="t('library.openAria', { title: save.title })"
                       @click="emit('open-save', save.id)"
                     >
-                      Apri
+                      {{ t('library.open') }}
                     </button>
                     <button
                       type="button"
                       class="flex min-h-10 items-center gap-1.5 rounded-xl px-3 text-xs font-bold text-red-600 transition hover:bg-red-50 disabled:opacity-40"
                       :disabled="busy"
-                      :aria-label="`Elimina ${save.title}`"
+                      :aria-label="t('library.deleteAria', { title: save.title })"
                       @click="emit('delete-save', save)"
                     >
                       <svg
@@ -219,7 +213,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
                       >
                         <path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13M10 11v5M14 11v5" />
                       </svg>
-                      Elimina
+                      {{ t('library.delete') }}
                     </button>
                   </div>
                 </article>
@@ -234,7 +228,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
             class="min-h-10 rounded-2xl bg-white px-4 text-sm font-bold text-slate-700 ring-1 ring-slate-200 transition hover:bg-slate-100"
             @click="emit('close')"
           >
-            Chiudi
+            {{ t('library.close') }}
           </button>
         </div>
       </div>

@@ -1,3 +1,4 @@
+import { t } from './i18n';
 import type { BoardObject, WhiteboardPage } from './types';
 
 export const MAX_IMAGE_DIMENSION = 1600;
@@ -26,7 +27,7 @@ export function loadCachedImage(src: string): Promise<HTMLImageElement> {
     };
     image.onerror = () => {
       imagePromises.delete(src);
-      reject(new Error('Immagine non valida'));
+      reject(new Error(t('images.invalid')));
     };
     image.src = src;
   });
@@ -39,7 +40,7 @@ export function loadImageElement(src: string): Promise<HTMLImageElement> {
     const image = new Image();
     image.decoding = 'async';
     image.onload = () => resolve(image);
-    image.onerror = () => reject(new Error('Immagine non valida'));
+    image.onerror = () => reject(new Error(t('images.invalid')));
     image.src = src;
   });
 }
@@ -49,9 +50,9 @@ export function readFileAsDataUrl(file: File): Promise<string> {
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result === 'string') resolve(reader.result);
-      else reject(new Error('Impossibile leggere il file'));
+      else reject(new Error(t('images.readFailed')));
     };
-    reader.onerror = () => reject(new Error('Impossibile leggere il file'));
+    reader.onerror = () => reject(new Error(t('images.readFailed')));
     reader.readAsDataURL(file);
   });
 }
@@ -63,7 +64,7 @@ export async function optimizeImageDataUrl(
   const image = await loadImageElement(source);
   const naturalWidth = image.naturalWidth || image.width;
   const naturalHeight = image.naturalHeight || image.height;
-  if (!naturalWidth || !naturalHeight) throw new Error('Immagine non valida');
+  if (!naturalWidth || !naturalHeight) throw new Error(t('images.invalid'));
 
   const scale = Math.min(1, maxDimension / Math.max(naturalWidth, naturalHeight));
   const width = Math.max(1, Math.round(naturalWidth * scale));
@@ -76,7 +77,7 @@ export async function optimizeImageDataUrl(
   canvas.width = width;
   canvas.height = height;
   const context = canvas.getContext('2d');
-  if (!context) throw new Error('Canvas non disponibile');
+  if (!context) throw new Error(t('errors.canvasUnavailable'));
   context.drawImage(image, 0, 0, width, height);
   const optimized = canvas.toDataURL('image/webp', 0.82);
   return {

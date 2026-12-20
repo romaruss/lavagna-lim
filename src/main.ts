@@ -1,6 +1,7 @@
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 import LavagnaApp from './LavagnaApp.vue'
+import './i18n'
 import './style.css'
 
 const app = createApp(LavagnaApp, { mode: 'standalone' })

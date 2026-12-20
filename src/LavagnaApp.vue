@@ -18,6 +18,7 @@ import {
   setClickThrough,
   toggleFullscreen as toggleDesktopFullscreen,
 } from './desktop';
+import { t } from './i18n';
 import './transparent.css';
 
 const props = withDefaults(
@@ -290,7 +291,7 @@ onBeforeUnmount(() => {
       <div
         data-tauri-drag-region
         class="pointer-events-auto mt-1 h-2.5 w-28 cursor-move rounded-full bg-slate-500/40 transition hover:bg-brand-500/70"
-        title="Trascina per spostare la finestra"
+        :title="t('app.dragWindow')"
       ></div>
     </div>
 
@@ -298,7 +299,7 @@ onBeforeUnmount(() => {
       v-if="desktop && clickThrough"
       class="pointer-events-none absolute left-1/2 top-4 z-[70] -translate-x-1/2 rounded-full bg-slate-900/85 px-4 py-1.5 text-[11px] font-bold text-white shadow-lg"
     >
-      Click-through attivo · premi Ctrl+Shift+M per tornare a disegnare
+      {{ t('app.clickThroughActive') }}
     </div>
 
     <div
@@ -317,10 +318,10 @@ onBeforeUnmount(() => {
               : 'bg-slate-100 text-slate-600 hover:bg-brand-50'
           "
           :aria-pressed="transparent"
-          title="Rende trasparente lo sfondo della lavagna per vedere le applicazioni sottostanti"
+          :title="t('app.transparentTitle')"
           @click="toggleTransparent"
         >
-          Sfondo trasparente
+          {{ t('app.transparentBackground') }}
         </button>
         <button
           v-if="desktop"
@@ -332,10 +333,10 @@ onBeforeUnmount(() => {
               : 'bg-slate-100 text-slate-600 hover:bg-brand-50'
           "
           :aria-pressed="clickThrough"
-          title="Lascia passare i clic alle applicazioni sottostanti (Ctrl+Shift+M)"
+          :title="t('app.clickThroughTitle')"
           @click="toggleClickThrough"
         >
-          🖱️ Click-through
+          <span aria-hidden="true">🖱️</span> {{ t('app.clickThrough') }}
         </button>
         <button
           v-else
@@ -347,10 +348,10 @@ onBeforeUnmount(() => {
               : 'bg-slate-100 text-slate-600 hover:bg-brand-50'
           "
           :aria-pressed="mouseActive"
-          title="Disattiva il disegno e lascia cliccare gli elementi sottostanti"
+          :title="t('app.mouseTitle')"
           @click="toggleMouseTool"
         >
-          🖱️ Mouse
+          <span aria-hidden="true">🖱️</span> {{ t('app.mouse') }}
         </button>
         <button
           v-if="desktop"
@@ -362,10 +363,10 @@ onBeforeUnmount(() => {
               : 'bg-slate-100 text-slate-600 hover:bg-brand-50'
           "
           :aria-pressed="alwaysOnTop"
-          title="Mantiene la lavagna sopra le altre applicazioni"
+          :title="t('app.alwaysOnTopTitle')"
           @click="toggleAlwaysOnTop"
         >
-          📌 Sempre sopra
+          <span aria-hidden="true">📌</span> {{ t('app.alwaysOnTop') }}
         </button>
         <button
           v-if="pipHostActive"
@@ -373,25 +374,25 @@ onBeforeUnmount(() => {
           class="min-h-8 rounded-xl bg-slate-100 px-2.5 text-[11px] font-bold text-slate-600 transition hover:bg-red-50 hover:text-red-600"
           @click="closePip"
         >
-          Chiudi PiP
+          {{ t('app.closePip') }}
         </button>
         <template v-if="desktop">
           <span class="mx-0.5 h-6 w-px bg-slate-200" aria-hidden="true" />
           <button
             type="button"
             class="min-h-8 rounded-xl bg-slate-100 px-2.5 text-[11px] font-bold text-slate-600 transition hover:bg-brand-50"
-            title="Riduci a icona (Ctrl+Shift+H per mostrare/nascondere)"
+            :title="t('app.minimizeTitle')"
             @click="minimizeApp"
           >
-            Riduci
+            {{ t('app.minimize') }}
           </button>
           <button
             type="button"
             class="min-h-8 rounded-xl bg-slate-100 px-2.5 text-[11px] font-bold text-slate-600 transition hover:bg-red-50 hover:text-red-600"
-            title="Chiudi la lavagna"
+            :title="t('app.closeTitle')"
             @click="closeApp"
           >
-            Chiudi
+            {{ t('app.close') }}
           </button>
         </template>
       </div>
@@ -406,7 +407,7 @@ onBeforeUnmount(() => {
         class="pointer-events-auto min-h-8 rounded-full border border-white/80 bg-white/95 px-3 text-[11px] font-bold text-slate-500 shadow-lg backdrop-blur transition hover:bg-brand-50 hover:text-brand-700"
         @click="toggleFullscreen"
       >
-        Attiva schermo intero
+        {{ t('app.enterFullscreen') }}
       </button>
     </div>
   </div>

@@ -6,6 +6,7 @@ import type {
   TextFont,
   WhiteboardSettings,
 } from './types';
+import type { MessageKey } from './i18n/locales/it';
 
 export const PEN_COLORS = [
   '#111827',
@@ -18,11 +19,11 @@ export const PEN_COLORS = [
   '#ffffff',
 ];
 
-export const PEN_WIDTHS = [
-  { label: 'Fine', value: 2.5 },
-  { label: 'Media', value: 5 },
-  { label: 'Grossa', value: 9 },
-  { label: 'Maxi', value: 15 },
+export const PEN_WIDTHS: Array<{ labelKey: MessageKey; value: number }> = [
+  { labelKey: 'option.fine', value: 2.5 },
+  { labelKey: 'option.medium', value: 5 },
+  { labelKey: 'option.thick', value: 9 },
+  { labelKey: 'option.maxi', value: 15 },
 ];
 
 export const HIGHLIGHTER_COLORS = [
@@ -36,73 +37,85 @@ export const HIGHLIGHTER_COLORS = [
   '#ffffff',
 ];
 
-export const HIGHLIGHTER_WIDTHS = [
-  { label: 'Stretta', value: 16 },
-  { label: 'Media', value: 26 },
-  { label: 'Larga', value: 38 },
+export const HIGHLIGHTER_WIDTHS: Array<{ labelKey: MessageKey; value: number }> = [
+  { labelKey: 'option.narrow', value: 16 },
+  { labelKey: 'option.medium', value: 26 },
+  { labelKey: 'option.wide', value: 38 },
 ];
 
-export const ERASER_SIZES = [
-  { label: 'Piccola', value: 18 },
-  { label: 'Media', value: 34 },
-  { label: 'Grande', value: 58 },
+export const ERASER_SIZES: Array<{ labelKey: MessageKey; value: number }> = [
+  { labelKey: 'eraserSize.small', value: 18 },
+  { labelKey: 'eraserSize.medium', value: 34 },
+  { labelKey: 'eraserSize.large', value: 58 },
 ];
 
-export const BACKGROUND_COLORS = [
-  { label: 'Bianco', value: '#ffffff' },
-  { label: 'Panna', value: '#fff7df' },
-  { label: 'Cielo', value: '#eaf6ff' },
-  { label: 'Lavagna verde', value: '#14532d' },
-  { label: 'Lavagna nera', value: '#111827' },
-  { label: 'Rosa', value: '#fff1f4' },
+export const BACKGROUND_COLORS: Array<{ labelKey: MessageKey; value: string }> = [
+  { labelKey: 'background.white', value: '#ffffff' },
+  { labelKey: 'background.cream', value: '#fff7df' },
+  { labelKey: 'background.sky', value: '#eaf6ff' },
+  { labelKey: 'background.greenBoard', value: '#14532d' },
+  { labelKey: 'background.blackBoard', value: '#111827' },
+  { labelKey: 'background.pink', value: '#fff1f4' },
 ];
 
-export const PATTERN_COLORS = [
-  { label: 'Grigio chiaro', value: '#cbd5e1' },
-  { label: 'Azzurro', value: '#7dd3fc' },
-  { label: 'Rosa', value: '#f9a8d4' },
-  { label: 'Verde', value: '#86efac' },
-  { label: 'Bianco', value: '#f8fafc' },
-  { label: 'Nero', value: '#334155' },
+export const PATTERN_COLORS: Array<{ labelKey: MessageKey; value: string }> = [
+  { labelKey: 'patternColor.lightGray', value: '#cbd5e1' },
+  { labelKey: 'patternColor.azure', value: '#7dd3fc' },
+  { labelKey: 'patternColor.pink', value: '#f9a8d4' },
+  { labelKey: 'patternColor.green', value: '#86efac' },
+  { labelKey: 'patternColor.white', value: '#f8fafc' },
+  { labelKey: 'patternColor.black', value: '#334155' },
 ];
 
-export const PATTERNS: Array<{ value: PatternKind; label: string; hint: string }> = [
-  { value: 'none', label: 'Nessuna', hint: 'Foglio libero' },
-  { value: 'lines', label: 'Righe', hint: 'Righe standard' },
-  { value: 'primary', label: 'Binari', hint: 'Righe prima/seconda' },
-  { value: 'squares', label: 'Quadretti', hint: 'Griglia quadrata' },
-  { value: 'dots', label: 'Puntinato', hint: 'Punti regolari' },
+export const PATTERNS: Array<{
+  value: PatternKind;
+  labelKey: MessageKey;
+  hintKey: MessageKey;
+}> = [
+  { value: 'none', labelKey: 'pattern.none.label', hintKey: 'pattern.none.hint' },
+  { value: 'lines', labelKey: 'pattern.lines.label', hintKey: 'pattern.lines.hint' },
+  { value: 'primary', labelKey: 'pattern.primary.label', hintKey: 'pattern.primary.hint' },
+  { value: 'squares', labelKey: 'pattern.squares.label', hintKey: 'pattern.squares.hint' },
+  { value: 'dots', labelKey: 'pattern.dots.label', hintKey: 'pattern.dots.hint' },
 ];
 
-export const TEXT_FONTS: Array<{ value: TextFont; label: string; family: string }> = [
-  { value: 'print', label: 'Stampatello', family: "'Nunito', Arial, sans-serif" },
+export const TEXT_FONTS: Array<{
+  value: TextFont;
+  labelKey: MessageKey;
+  family: string;
+}> = [
+  { value: 'print', labelKey: 'font.print', family: "'Nunito', Arial, sans-serif" },
   {
     value: 'uppercase',
-    label: 'Maiuscolo',
+    labelKey: 'font.uppercase',
     family: "'Nunito', Arial, sans-serif",
   },
-  { value: 'serif', label: 'Alta leggibilità', family: 'Verdana, Arial, sans-serif' },
+  { value: 'serif', labelKey: 'font.serif', family: 'Verdana, Arial, sans-serif' },
 ];
 
-export const TEXT_SIZES = [
-  { label: 'Piccolo', value: 28 },
-  { label: 'Medio', value: 42 },
-  { label: 'Grande', value: 64 },
-  { label: 'Titolo', value: 92 },
+export const TEXT_SIZES: Array<{ labelKey: MessageKey; value: number }> = [
+  { labelKey: 'textSize.small', value: 28 },
+  { labelKey: 'textSize.medium', value: 42 },
+  { labelKey: 'textSize.large', value: 64 },
+  { labelKey: 'textSize.title', value: 92 },
 ];
 
-export const SHAPE_OPTIONS: Array<{ value: 'line' | 'arrow' | 'rect' | 'ellipse' | 'triangle'; label: string; icon: string }> = [
-  { value: 'line', label: 'Linea', icon: '╱' },
-  { value: 'arrow', label: 'Freccia', icon: '→' },
-  { value: 'rect', label: 'Rettangolo', icon: '▭' },
-  { value: 'ellipse', label: 'Cerchio', icon: '◯' },
-  { value: 'triangle', label: 'Triangolo', icon: '△' },
+export const SHAPE_OPTIONS: Array<{
+  value: 'line' | 'arrow' | 'rect' | 'ellipse' | 'triangle';
+  labelKey: MessageKey;
+  icon: string;
+}> = [
+  { value: 'line', labelKey: 'shape.line', icon: '╱' },
+  { value: 'arrow', labelKey: 'shape.arrow', icon: '→' },
+  { value: 'rect', labelKey: 'shape.rect', icon: '▭' },
+  { value: 'ellipse', labelKey: 'shape.ellipse', icon: '◯' },
+  { value: 'triangle', labelKey: 'shape.triangle', icon: '△' },
 ];
 
-export const SHAPE_STROKE_WIDTHS = [
-  { label: 'Fine', value: 3 },
-  { label: 'Media', value: 6 },
-  { label: 'Grossa', value: 10 },
+export const SHAPE_STROKE_WIDTHS: Array<{ labelKey: MessageKey; value: number }> = [
+  { labelKey: 'option.fine', value: 3 },
+  { labelKey: 'option.medium', value: 6 },
+  { labelKey: 'option.thick', value: 10 },
 ];
 
 export const BASE_PAGE_WIDTH = 1600;
@@ -147,15 +160,15 @@ export function createId(prefix = 'el'): string {
 
 export const GEOMETRY_INSTRUMENTS: Array<{
   value: GeometryInstrumentKind;
-  label: string;
+  labelKey: MessageKey;
   icon: string;
   scale: number;
   opening: number;
 }> = [
-  { value: 'ruler', label: 'Righello', icon: '📏', scale: 1, opening: 0 },
-  { value: 'setsquare', label: 'Squadretta', icon: '📐', scale: 1, opening: 0 },
-  { value: 'protractor', label: 'Goniometro', icon: '🧭', scale: 1, opening: 0 },
-  { value: 'compass', label: 'Compasso', icon: '🖊️', scale: 1, opening: 190 },
+  { value: 'ruler', labelKey: 'geometry.ruler', icon: '📏', scale: 1, opening: 0 },
+  { value: 'setsquare', labelKey: 'geometry.setsquare', icon: '📐', scale: 1, opening: 0 },
+  { value: 'protractor', labelKey: 'geometry.protractor', icon: '🧭', scale: 1, opening: 0 },
+  { value: 'compass', labelKey: 'geometry.compass', icon: '🖊️', scale: 1, opening: 190 },
 ];
 
 export function createInstrument(

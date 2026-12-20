@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import type { ClassToolId } from '../types';
+import { t } from '../i18n';
 
 const props = defineProps<{
   tool: ClassToolId | null;
@@ -96,15 +97,15 @@ function drawNumber(): void {
   const min = Math.ceil(Number(numberMin.value));
   const max = Math.floor(Number(numberMax.value));
   if (!Number.isFinite(min) || !Number.isFinite(max)) {
-    numberError.value = 'Inserisci due numeri validi.';
+    numberError.value = t('classTools.invalidNumbers');
     return;
   }
   if (min > max) {
-    numberError.value = 'Il minimo deve essere minore o uguale al massimo.';
+    numberError.value = t('classTools.minGreaterMax');
     return;
   }
   if (max - min > 1_000_000) {
-    numberError.value = 'Intervallo troppo grande: scegli numeri più vicini.';
+    numberError.value = t('classTools.rangeTooLarge');
     return;
   }
   numberError.value = '';
@@ -223,7 +224,7 @@ onBeforeUnmount(() => {
       class="pointer-events-auto absolute inset-x-0 flex h-12 cursor-ns-resize touch-none items-center justify-center gap-2 border-y-2 border-amber-300/80 bg-teal-800/95 text-sm font-bold text-white shadow-lg"
       :style="{ top: `calc(${curtainPercent}% - 1.5rem)` }"
       role="slider"
-      aria-label="Altezza tendina"
+      :aria-label="t('classTools.curtainAria')"
       :aria-valuenow="Math.round(curtainPercent)"
       aria-valuemin="0"
       aria-valuemax="100"
@@ -233,7 +234,7 @@ onBeforeUnmount(() => {
       @pointercancel="endCurtainDrag"
     >
       <span aria-hidden="true">↕</span>
-      Trascina per coprire o scoprire
+      {{ t('classTools.curtainDrag') }}
     </div>
 
     <div
@@ -245,19 +246,19 @@ onBeforeUnmount(() => {
         class="min-h-10 rounded-xl px-3 text-xs font-bold text-teal-800 transition hover:bg-teal-50"
         @click="curtainPercent = 100"
       >
-        Copri tutto
+        {{ t('classTools.coverAll') }}
       </button>
       <button
         type="button"
         class="min-h-10 rounded-xl px-3 text-xs font-bold text-teal-800 transition hover:bg-teal-50"
         @click="curtainPercent = 0"
       >
-        Scopri tutto
+        {{ t('classTools.revealAll') }}
       </button>
       <button
         type="button"
         class="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-xl font-bold text-slate-600 transition hover:bg-slate-200"
-        aria-label="Chiudi tendina"
+        :aria-label="t('classTools.closeCurtainAria')"
         @click="close"
       >
         ×
@@ -271,21 +272,25 @@ onBeforeUnmount(() => {
     role="dialog"
     aria-modal="true"
     :aria-label="
-      tool === 'dice' ? 'Dado' : tool === 'number' ? 'Numero casuale' : 'Timer di classe'
+      tool === 'dice'
+        ? t('classTools.dice')
+        : tool === 'number'
+          ? t('classTools.number')
+          : t('classTools.timer')
     "
     @click.self="close"
   >
     <div class="w-full max-w-md rounded-3xl border border-white/80 bg-white p-5 shadow-2xl">
       <div class="mb-4 flex items-center justify-between gap-3">
         <h2 class="font-display text-2xl font-bold text-brand-700">
-          <template v-if="tool === 'dice'">Dado 🎲</template>
-          <template v-else-if="tool === 'number'">Numero casuale 🔢</template>
-          <template v-else>Timer di classe ⏱️</template>
+          <template v-if="tool === 'dice'">{{ t('classTools.dice') }} &#127922;</template>
+          <template v-else-if="tool === 'number'">{{ t('classTools.number') }} &#128290;</template>
+          <template v-else>{{ t('classTools.timer') }} &#9201;&#65039;</template>
         </h2>
         <button
           type="button"
           class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-slate-100 text-xl font-bold text-slate-600 transition hover:bg-slate-200"
-          aria-label="Chiudi strumento"
+          :aria-label="t('classTools.closeAria')"
           @click="close"
         >
           ×
@@ -306,14 +311,14 @@ onBeforeUnmount(() => {
           :disabled="diceRolling"
           @click="rollDice"
         >
-          {{ diceRolling ? 'Sto lanciando…' : 'Lancia il dado' }}
+          {{ diceRolling ? t('classTools.rolling') : t('classTools.roll') }}
         </button>
       </div>
 
       <div v-else-if="tool === 'number'" class="space-y-4">
         <div class="grid grid-cols-2 gap-3">
           <label class="block text-xs font-bold text-slate-500">
-            Minimo
+            {{ t('classTools.min') }}
             <input
               v-model.number="numberMin"
               type="number"
@@ -321,7 +326,7 @@ onBeforeUnmount(() => {
             />
           </label>
           <label class="block text-xs font-bold text-slate-500">
-            Massimo
+            {{ t('classTools.max') }}
             <input
               v-model.number="numberMax"
               type="number"
@@ -343,7 +348,7 @@ onBeforeUnmount(() => {
           class="min-h-12 w-full rounded-2xl bg-brand-600 px-5 text-base font-bold text-white shadow-sm transition hover:bg-brand-700"
           @click="drawNumber"
         >
-          Estrai numero
+          {{ t('classTools.draw') }}
         </button>
       </div>
 
@@ -367,11 +372,11 @@ onBeforeUnmount(() => {
             "
             @click="setTimerPreset(minutes)"
           >
-            {{ minutes }} min
+            {{ minutes }} {{ t('classTools.minutesShort') }}
           </button>
         </div>
         <label class="block text-xs font-bold text-slate-500">
-          Minuti personalizzati
+          {{ t('classTools.customMinutes') }}
           <input
             v-model.number="timerMinutes"
             type="number"
@@ -388,14 +393,14 @@ onBeforeUnmount(() => {
             :class="timerRunning ? 'bg-amber-500 hover:bg-amber-600' : 'bg-emerald-600 hover:bg-emerald-700'"
             @click="toggleTimer"
           >
-            {{ timerRunning ? 'Pausa' : timerRemaining <= 0 ? 'Ricomincia' : 'Avvia' }}
+            {{ timerRunning ? t('classTools.pause') : timerRemaining <= 0 ? t('classTools.restart') : t('classTools.start') }}
           </button>
           <button
             type="button"
             class="min-h-12 rounded-2xl bg-slate-100 px-4 text-base font-bold text-slate-700 transition hover:bg-slate-200"
             @click="resetTimer"
           >
-            Azzera
+            {{ t('classTools.reset') }}
           </button>
         </div>
       </div>

@@ -21,6 +21,7 @@ import {
   textLines,
 } from './geometry';
 import { getCachedImage, loadCachedImage, preloadPageImages } from './images';
+import { t } from './i18n';
 
 export interface DrawSceneOptions {
   width: number;
@@ -455,7 +456,7 @@ export async function renderPageToDataUrl(
   canvas.width = Math.max(1, Math.round(rect.width * scale));
   canvas.height = Math.max(1, Math.round(rect.height * scale));
   const context = canvas.getContext('2d');
-  if (!context) throw new Error('Canvas non disponibile');
+  if (!context) throw new Error(t('errors.canvasUnavailable'));
   drawScene(context, page, {
     width: canvas.width,
     height: canvas.height,

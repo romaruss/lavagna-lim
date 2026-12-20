@@ -2,6 +2,7 @@ import {
   DEFAULT_WHITEBOARD_SETTINGS,
   createId,
 } from './constants';
+import { currentLocaleTag, t } from './i18n';
 import { normalizeDocument } from './storage';
 import type {
   SaveKind,
@@ -141,22 +142,24 @@ function parseDayKey(dayKey: string): Date | null {
 export function formatDayLabel(dayKey: string): string {
   const date = parseDayKey(dayKey);
   if (!date) return dayKey;
-  const day = String(date.getDate()).padStart(2, '0');
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  return `${day}/${month}/${date.getFullYear()}`;
+  return new Intl.DateTimeFormat(currentLocaleTag(), {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+  }).format(date);
 }
 
 export function defaultSaveTitle(dayKey: string): string {
-  return `Lavagna del ${formatDayLabel(dayKey)}`;
+  return t('library.saveTitle', { date: formatDayLabel(dayKey) });
 }
 
 export function formatDayHeading(dayKey: string, now = new Date()): string {
-  if (dayKey === localDayKey(now)) return 'Oggi';
+  if (dayKey === localDayKey(now)) return t('library.today');
   const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
-  if (dayKey === localDayKey(yesterday)) return 'Ieri';
+  if (dayKey === localDayKey(yesterday)) return t('library.yesterday');
   const date = parseDayKey(dayKey);
   if (!date) return dayKey;
-  const formatted = new Intl.DateTimeFormat('it-IT', {
+  const formatted = new Intl.DateTimeFormat(currentLocaleTag(), {
     weekday: 'long',
     day: 'numeric',
     month: 'long',
@@ -176,7 +179,7 @@ function buildLegacyProfile(
   const saveId = createId('save');
   const profile: WhiteboardProfile = {
     id: profileId,
-    name: 'Profilo 1',
+    name: t('library.defaultProfileName'),
     createdAt: nowIso,
     updatedAt: nowIso,
     lastActiveDate: dayKey,
@@ -251,8 +254,8 @@ function openDatabase(): Promise<IDBDatabase> {
       upgradeDatabase(request.result, request.transaction as IDBTransaction);
     };
     request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error ?? new Error('IndexedDB non disponibile'));
-    request.onblocked = () => reject(new Error('Archivio locale occupato da un’altra finestra'));
+    request.onerror = () => reject(request.error ?? new Error(t('errors.indexedDbUnavailable')));
+    request.onblocked = () => reject(new Error(t('errors.localStoreBusy')));
   })
     .then((database) => {
       database.onversionchange = () => {
@@ -271,7 +274,7 @@ function openDatabase(): Promise<IDBDatabase> {
 function requestResult<T>(request: IDBRequest<T>): Promise<T> {
   return new Promise<T>((resolve, reject) => {
     request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error ?? new Error('Lettura non riuscita'));
+    request.onerror = () => reject(request.error ?? new Error(t('errors.readFailed')));
   });
 }
 
@@ -279,9 +282,9 @@ function transactionDone(transaction: IDBTransaction): Promise<void> {
   return new Promise<void>((resolve, reject) => {
     transaction.oncomplete = () => resolve();
     transaction.onerror = () =>
-      reject(transaction.error ?? new Error('Operazione non riuscita'));
+      reject(transaction.error ?? new Error(t('errors.operationFailed')));
     transaction.onabort = () =>
-      reject(transaction.error ?? new Error('Operazione annullata'));
+      reject(transaction.error ?? new Error(t('errors.operationCancelled')));
   });
 }
 
@@ -318,7 +321,7 @@ export async function listProfiles(): Promise<WhiteboardProfile[]> {
 
 export async function createProfile(name: string): Promise<WhiteboardProfile> {
   const trimmed = name.trim();
-  if (!trimmed) throw new Error('Inserisci un nome per il profilo.');
+  if (!trimmed) throw new Error(t('library.profileNameRequired'));
   const nowIso = new Date().toISOString();
   const profile: WhiteboardProfile = {
     id: createId('profile'),
@@ -367,7 +370,7 @@ export async function updateProfileActivity(
   saveId: string,
 ): Promise<WhiteboardProfile> {
   const profile = await readProfile(profileId);
-  if (!profile) throw new Error('Profilo non trovato.');
+  if (!profile) throw new Error(t('library.profileNotFound'));
   if (profile.lastActiveDate === dateKey && profile.lastActiveSaveId === saveId) {
     return profile;
   }
@@ -493,7 +496,7 @@ export async function saveDocumentToSave(
   document: WhiteboardDocument,
 ): Promise<WhiteboardSaveSummary> {
   const existing = await readSaveSummary(saveId);
-  if (!existing) throw new Error('Salvataggio non trovato.');
+  if (!existing) throw new Error(t('library.saveNotFound'));
   const updated: WhiteboardSaveSummary = {
     ...existing,
     updatedAt: new Date().toISOString(),

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref } from 'vue';
 import { BACKGROUND_COLORS, PATTERN_COLORS, PATTERNS } from '../constants';
+import { t, type MessageKey } from '../i18n';
 import {
   MAX_BACKGROUND_DIMENSION,
   MAX_IMAGE_DIMENSION,
@@ -15,6 +16,7 @@ import {
 } from '../storage';
 import type { ClassToolId, PageBackground, ToolId } from '../types';
 import { useWhiteboardStore } from '../store';
+import LanguageSelect from './LanguageSelect.vue';
 import ToolOptionsBar from './ToolOptionsBar.vue';
 
 const props = withDefaults(
@@ -68,49 +70,49 @@ const toolButtons: Array<{
   id: ToolId;
   panel?: PanelId;
   icon: string;
-  label: string;
-  title?: string;
+  labelKey: MessageKey;
+  titleKey?: MessageKey;
 }> = [
-  { id: 'pen', panel: 'pen', icon: '✏️', label: 'Penna' },
-  { id: 'highlighter', panel: 'highlighter', icon: '🖍️', label: 'Evidenzia' },
-  { id: 'eraser', panel: 'eraser', icon: '🧽', label: 'Gomma' },
-  { id: 'select', icon: '⬚', label: 'Seleziona' },
-  { id: 'hand', icon: '✋', label: 'Mano' },
-  { id: 'mouse', icon: '🖱️', label: 'Mouse', title: 'Mouse (clicca attraverso)' },
-  { id: 'shapes', panel: 'shapes', icon: '◇', label: 'Forme' },
-  { id: 'text', panel: 'text', icon: 'T', label: 'Testo' },
-  { id: 'ruler', panel: 'geometry', icon: '📐', label: 'Geometria', title: 'Geometria' },
+  { id: 'pen', panel: 'pen', icon: '✏️', labelKey: 'tool.pen' },
+  { id: 'highlighter', panel: 'highlighter', icon: '🖍️', labelKey: 'tool.highlighterShort' },
+  { id: 'eraser', panel: 'eraser', icon: '🧽', labelKey: 'tool.eraser' },
+  { id: 'select', icon: '⬚', labelKey: 'tool.select' },
+  { id: 'hand', icon: '✋', labelKey: 'tool.hand' },
+  { id: 'mouse', icon: '🖱️', labelKey: 'tool.mouse', titleKey: 'tool.mouseTitle' },
+  { id: 'shapes', panel: 'shapes', icon: '◇', labelKey: 'tool.shapes' },
+  { id: 'text', panel: 'text', icon: 'T', labelKey: 'tool.text' },
+  { id: 'ruler', panel: 'geometry', icon: '📐', labelKey: 'tool.geometry' },
 ];
 
-const utilityButtons: Array<{ id: PanelId; icon: string; label: string; title: string }> = [
-  { id: 'pages', icon: '📄', label: 'Pagine', title: 'Pagine' },
-  { id: 'background', icon: '🖼️', label: 'Sfondo', title: 'Sfondo' },
-  { id: 'export', icon: '💾', label: 'Esporta', title: 'Esporta' },
-  { id: 'class', icon: '🎲', label: 'Strumenti', title: 'Strumenti' },
+const utilityButtons: Array<{ id: PanelId; icon: string; labelKey: MessageKey }> = [
+  { id: 'pages', icon: '📄', labelKey: 'tool.pages' },
+  { id: 'background', icon: '🖼️', labelKey: 'tool.background' },
+  { id: 'export', icon: '💾', labelKey: 'tool.export' },
+  { id: 'class', icon: '🎲', labelKey: 'tool.class' },
 ];
 
 const panelTitle = computed(() => {
   switch (openPanel.value) {
     case 'pen':
-      return 'Penna';
+      return t('panel.pen');
     case 'highlighter':
-      return 'Evidenziatore';
+      return t('panel.highlighter');
     case 'eraser':
-      return 'Gomma';
+      return t('panel.eraser');
     case 'shapes':
-      return 'Forme';
+      return t('panel.shapes');
     case 'text':
-      return 'Testo';
+      return t('panel.text');
     case 'geometry':
-      return 'Strumenti geometrici';
+      return t('panel.geometry');
     case 'pages':
-      return 'Pagine';
+      return t('panel.pages');
     case 'background':
-      return 'Sfondo della pagina';
+      return t('panel.background');
     case 'export':
-      return 'Salva, esporta e stampa';
+      return t('panel.export');
     case 'class':
-      return 'Strumenti di classe';
+      return t('panel.class');
     default:
       return '';
   }
@@ -224,9 +226,9 @@ function openLibrary(): void {
 }
 
 function deletePage(id: string): void {
-  if (!window.confirm('Eliminare questa pagina?')) return;
+  if (!window.confirm(t('toolbar.confirmDeletePage'))) return;
   store.deletePage(id);
-  emit('notify', 'Pagina eliminata', 'success');
+  emit('notify', t('toolbar.pageDeleted'), 'success');
 }
 
 function beginBackgroundEdit(): void {
@@ -269,9 +271,9 @@ async function onBackgroundImageSelected(event: Event): Promise<void> {
       imageWidth: image.width,
       imageHeight: image.height,
     });
-    emit('notify', 'Immagine di sfondo inserita', 'success');
+    emit('notify', t('toolbar.backgroundImageAdded'), 'success');
   } catch {
-    emit('notify', 'Impossibile caricare questa immagine', 'error');
+    emit('notify', t('toolbar.imageLoadFailed'), 'error');
   } finally {
     busy.value = null;
   }
@@ -280,7 +282,7 @@ async function onBackgroundImageSelected(event: Event): Promise<void> {
 function removeBackgroundImage(): void {
   if (!background.value.image) return;
   store.updateBackground({ image: null, imageWidth: 0, imageHeight: 0 });
-  emit('notify', 'Immagine di sfondo rimossa', 'success');
+  emit('notify', t('toolbar.backgroundImageRemoved'), 'success');
 }
 
 function triggerImageInsert(): void {
@@ -297,7 +299,7 @@ async function onImageFileSelected(event: Event): Promise<void> {
     const image = await fileToOptimizedImage(file, MAX_IMAGE_DIMENSION);
     emit('image-selected', image);
   } catch {
-    emit('notify', 'Impossibile caricare questa immagine', 'error');
+    emit('notify', t('toolbar.imageLoadFailed'), 'error');
   } finally {
     busy.value = null;
   }
@@ -309,9 +311,9 @@ function exportLesson(): void {
   try {
     exportLessonFile(buildDocument(store.pages, store.activePageId));
     store.markExported();
-    emit('notify', 'Lezione esportata', 'success');
+    emit('notify', t('toolbar.lessonExported'), 'success');
   } catch {
-    emit('notify', 'Esportazione non riuscita', 'error');
+    emit('notify', t('toolbar.exportFailed'), 'error');
   } finally {
     busy.value = null;
   }
@@ -323,9 +325,9 @@ async function exportPng(): Promise<void> {
   try {
     await exportPagePng(store.activePage);
     store.markExported();
-    emit('notify', 'Immagine della pagina esportata', 'success');
+    emit('notify', t('toolbar.pngExported'), 'success');
   } catch {
-    emit('notify', 'Esportazione immagine non riuscita', 'error');
+    emit('notify', t('toolbar.pngExportFailed'), 'error');
   } finally {
     busy.value = null;
   }
@@ -337,9 +339,9 @@ async function printBoard(): Promise<void> {
   try {
     await printPages(store.pages);
     store.markExported();
-    emit('notify', 'Finestra di stampa pronta', 'success');
+    emit('notify', t('toolbar.printReady'), 'success');
   } catch {
-    emit('notify', 'Preparazione stampa non riuscita', 'error');
+    emit('notify', t('toolbar.printFailed'), 'error');
   } finally {
     busy.value = null;
   }
@@ -356,7 +358,7 @@ async function onImportSelected(event: Event): Promise<void> {
   if (!file) return;
   if (
     store.hasContent &&
-    !window.confirm('Importare questa lezione e sostituire la lavagna corrente?')
+    !window.confirm(t('toolbar.importConfirm'))
   ) {
     return;
   }
@@ -366,11 +368,11 @@ async function onImportSelected(event: Event): Promise<void> {
     store.hydrate(document);
     openPanel.value = null;
     emit('document-imported');
-    emit('notify', 'Lezione importata', 'success');
+    emit('notify', t('toolbar.lessonImported'), 'success');
   } catch (error) {
     emit(
       'notify',
-      error instanceof Error ? error.message : 'Importazione non riuscita',
+      error instanceof Error ? error.message : t('toolbar.importFailed'),
       'error',
     );
   } finally {
@@ -430,7 +432,7 @@ onBeforeUnmount(() => {
             <button
               type="button"
               class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-100 text-lg font-bold text-slate-600 transition hover:bg-slate-200"
-              aria-label="Chiudi pannello"
+              :aria-label="t('toolbar.closePanel')"
               @click="openPanel = null"
             >
               ×
@@ -445,14 +447,14 @@ onBeforeUnmount(() => {
               class="min-h-9 rounded-xl bg-brand-600 px-3 text-xs font-bold text-white shadow-sm transition hover:bg-brand-700"
               @click="store.addPage()"
             >
-              Nuova pagina
+              {{ t('toolbar.newPage') }}
             </button>
             <button
               type="button"
               class="min-h-9 rounded-xl bg-brand-50 px-3 text-xs font-bold text-brand-700 transition hover:bg-brand-100"
               @click="store.duplicatePage()"
             >
-              Duplica pagina
+              {{ t('toolbar.duplicatePage') }}
             </button>
           </div>
           <div class="flex flex-wrap gap-1.5">
@@ -477,13 +479,13 @@ onBeforeUnmount(() => {
                 >
                   {{ index + 1 }}
                 </span>
-                Pagina {{ index + 1 }}
+                {{ t('toolbar.page', { n: index + 1 }) }}
               </button>
               <button
                 type="button"
                 class="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-xs text-slate-400 transition hover:bg-red-50 hover:text-red-600"
-                :aria-label="`Elimina pagina ${index + 1}`"
-                title="Elimina pagina"
+                :aria-label="t('toolbar.deletePageAria', { n: index + 1 })"
+                :title="t('toolbar.deletePageTitle')"
                 @click="deletePage(page.id)"
               >
                 ×
@@ -491,14 +493,14 @@ onBeforeUnmount(() => {
             </div>
           </div>
           <p class="text-[11px] text-slate-400">
-            La lavagna è infinita: ogni pagina è un foglio senza bordi.
+            {{ t('toolbar.infiniteHint') }}
           </p>
         </div>
 
         <div v-else-if="openPanel === 'background'" class="space-y-2.5">
           <div>
             <p class="mb-1 text-[10px] font-bold uppercase tracking-wide text-slate-500">
-              Colore del foglio
+              {{ t('toolbar.sheetColor') }}
             </p>
             <div class="flex flex-wrap items-center gap-1">
               <button
@@ -517,17 +519,17 @@ onBeforeUnmount(() => {
                   class="h-4 w-4 rounded-full border border-slate-200"
                   :style="{ backgroundColor: color.value }"
                 />
-                {{ color.label }}
+                {{ t(color.labelKey) }}
               </button>
               <label
                 class="flex h-8 items-center gap-1 rounded-full bg-slate-100 px-2 text-[10px] font-bold text-slate-600"
               >
-                Altro
+                {{ t('toolbar.other') }}
                 <input
                   type="color"
                   class="h-5 w-7 cursor-pointer rounded border-0 bg-transparent p-0"
                   :value="background.color"
-                  aria-label="Colore foglio personalizzato"
+                  :aria-label="t('toolbar.customSheetColor')"
                   @change="commitBackgroundColor($event, 'color')"
                 />
               </label>
@@ -536,7 +538,7 @@ onBeforeUnmount(() => {
 
           <div>
             <p class="mb-1 text-[10px] font-bold uppercase tracking-wide text-slate-500">
-              Tipo di sfondo
+              {{ t('toolbar.backgroundType') }}
             </p>
             <div class="grid grid-cols-5 gap-1">
               <button
@@ -549,10 +551,10 @@ onBeforeUnmount(() => {
                     ? 'border-brand-500 bg-brand-50 text-brand-700'
                     : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
                 "
-                :title="pattern.hint"
+                :title="t(pattern.hintKey)"
                 @click="patchBackground({ pattern: pattern.value })"
               >
-                {{ pattern.label }}
+                {{ t(pattern.labelKey) }}
               </button>
             </div>
           </div>
@@ -560,7 +562,7 @@ onBeforeUnmount(() => {
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex flex-wrap items-center gap-1">
               <span class="text-[10px] font-bold uppercase tracking-wide text-slate-500">
-                Linee
+                {{ t('toolbar.lines') }}
               </span>
               <button
                 v-for="color in PATTERN_COLORS"
@@ -573,15 +575,15 @@ onBeforeUnmount(() => {
                     : 'border-slate-200'
                 "
                 :style="{ backgroundColor: color.value }"
-                :aria-label="`Colore linee ${color.label}`"
-                :title="color.label"
+                :aria-label="t('toolbar.linesColorAria', { color: t(color.labelKey) })"
+                :title="t(color.labelKey)"
                 @click="patchBackground({ patternColor: color.value })"
               />
               <input
                 type="color"
                 class="h-6 w-8 cursor-pointer rounded border-0 bg-transparent p-0"
                 :value="background.patternColor"
-                aria-label="Colore linee personalizzato"
+                :aria-label="t('toolbar.customLinesColor')"
                 @change="commitBackgroundColor($event, 'patternColor')"
               />
             </div>
@@ -598,7 +600,7 @@ onBeforeUnmount(() => {
             step="2"
             class="h-5 w-full accent-brand-600"
             :value="background.patternSize"
-            aria-label="Dimensione sfondo"
+            :aria-label="t('toolbar.patternSizeAria')"
             @pointerdown="beginBackgroundEdit"
             @keydown="beginBackgroundEdit"
             @input="previewPatternSize"
@@ -609,10 +611,10 @@ onBeforeUnmount(() => {
 
           <div class="rounded-2xl bg-slate-50 p-2">
             <p class="text-[10px] font-bold uppercase tracking-wide text-slate-500">
-              Immagine di sfondo
+              {{ t('toolbar.backgroundImage') }}
             </p>
             <p class="mt-0.5 text-[10px] text-slate-500">
-              Bloccata dietro ai disegni e adattata al foglio.
+              {{ t('toolbar.backgroundImageHint') }}
             </p>
             <div class="mt-2 flex flex-wrap items-center gap-1.5">
               <button
@@ -621,7 +623,11 @@ onBeforeUnmount(() => {
                 :disabled="busy === 'background-image'"
                 @click="triggerBackgroundImage"
               >
-                {{ background.image ? 'Cambia immagine' : 'Carica immagine' }}
+                {{
+                  background.image
+                    ? t('toolbar.changeImage')
+                    : t('toolbar.uploadImage')
+                }}
               </button>
               <button
                 v-if="background.image"
@@ -629,7 +635,7 @@ onBeforeUnmount(() => {
                 class="min-h-8 rounded-xl bg-white px-2.5 text-[11px] font-bold text-red-600 ring-1 ring-slate-200 transition hover:bg-red-50"
                 @click="removeBackgroundImage"
               >
-                Rimuovi
+                {{ t('toolbar.remove') }}
               </button>
               <input
                 ref="backgroundInput"
@@ -644,8 +650,7 @@ onBeforeUnmount(() => {
 
         <div v-else-if="openPanel === 'export'" class="space-y-2">
           <p class="rounded-xl bg-brand-50 px-2 py-1.5 text-[11px] font-semibold text-brand-700">
-            Il lavoro viene salvato automaticamente sul dispositivo; esporta un file per
-            conservarne una copia.
+            {{ t('toolbar.exportHint') }}
           </p>
           <div class="grid grid-cols-2 gap-1.5">
             <button
@@ -654,7 +659,7 @@ onBeforeUnmount(() => {
               :disabled="busy !== null"
               @click="exportLesson"
             >
-              Salva lezione (.lavagna.json)
+              {{ t('toolbar.saveLesson') }}
             </button>
             <button
               type="button"
@@ -662,7 +667,7 @@ onBeforeUnmount(() => {
               :disabled="busy !== null"
               @click="exportPng"
             >
-              Esporta pagina in PNG
+              {{ t('toolbar.exportPng') }}
             </button>
             <button
               type="button"
@@ -670,7 +675,7 @@ onBeforeUnmount(() => {
               :disabled="busy !== null"
               @click="printBoard"
             >
-              Stampa / PDF tutte le pagine
+              {{ t('toolbar.printPdf') }}
             </button>
             <button
               type="button"
@@ -678,7 +683,7 @@ onBeforeUnmount(() => {
               :disabled="busy !== null"
               @click="triggerImport"
             >
-              Apri lezione salvata
+              {{ t('toolbar.openLesson') }}
             </button>
             <input
               ref="importInput"
@@ -689,8 +694,7 @@ onBeforeUnmount(() => {
             />
           </div>
           <p class="text-[10px] text-slate-400">
-            La stampa apre la finestra del browser: scegli “Salva come PDF” per un unico
-            documento con tutte le pagine.
+            {{ t('toolbar.printHint') }}
           </p>
         </div>
 
@@ -701,8 +705,8 @@ onBeforeUnmount(() => {
             @click="openTool('curtain')"
           >
             <span class="text-xl" aria-hidden="true">🎭</span>
-            Tendina
-            <span class="text-[9px] font-semibold text-slate-400">Copri e scopri</span>
+            {{ t('classTools.curtainTitle') }}
+            <span class="text-[9px] font-semibold text-slate-400">{{ t('classTools.curtainHint') }}</span>
           </button>
           <button
             type="button"
@@ -710,8 +714,8 @@ onBeforeUnmount(() => {
             @click="openTool('dice')"
           >
             <span class="text-xl" aria-hidden="true">🎲</span>
-            Dado
-            <span class="text-[9px] font-semibold text-slate-400">Da 1 a 6</span>
+            {{ t('classTools.dice') }}
+            <span class="text-[9px] font-semibold text-slate-400">{{ t('classTools.diceHint') }}</span>
           </button>
           <button
             type="button"
@@ -719,8 +723,8 @@ onBeforeUnmount(() => {
             @click="openTool('number')"
           >
             <span class="text-xl" aria-hidden="true">🔢</span>
-            Numero casuale
-            <span class="text-[9px] font-semibold text-slate-400">Scegli l’intervallo</span>
+            {{ t('classTools.number') }}
+            <span class="text-[9px] font-semibold text-slate-400">{{ t('classTools.numberHint') }}</span>
           </button>
           <button
             type="button"
@@ -728,8 +732,8 @@ onBeforeUnmount(() => {
             @click="openTool('timer')"
           >
             <span class="text-xl" aria-hidden="true">⏱️</span>
-            Timer
-            <span class="text-[9px] font-semibold text-slate-400">Conto alla rovescia</span>
+            {{ t('classTools.timerShort') }}
+            <span class="text-[9px] font-semibold text-slate-400">{{ t('classTools.timerHint') }}</span>
           </button>
         </div>
       </div>
@@ -738,7 +742,7 @@ onBeforeUnmount(() => {
       <div
         class="pointer-events-auto flex max-w-full items-center gap-0.5 overflow-x-auto overscroll-contain rounded-3xl border border-white/80 bg-white/95 p-1.5 shadow-2xl backdrop-blur"
         role="toolbar"
-        aria-label="Strumenti lavagna"
+        :aria-label="t('toolbar.aria')"
         @pointerdown.stop
         @dblclick.stop
         @wheel.stop
@@ -746,8 +750,8 @@ onBeforeUnmount(() => {
         <button
           type="button"
           class="flex h-12 w-7 shrink-0 cursor-grab touch-none items-center justify-center rounded-xl text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 active:cursor-grabbing"
-          aria-label="Trascina barra strumenti"
-          title="Trascina per spostare la barra"
+          :aria-label="t('toolbar.dragAria')"
+          :title="t('toolbar.dragTitle')"
           @pointerdown="startRailDrag"
         >
           <svg
@@ -776,12 +780,12 @@ onBeforeUnmount(() => {
               : 'text-slate-700 hover:bg-brand-50'
           "
           :aria-pressed="store.activeTool === tool.id"
-          :aria-label="tool.title ?? tool.label"
-          :title="tool.title ?? tool.label"
+          :aria-label="t(tool.titleKey ?? tool.labelKey)"
+          :title="t(tool.titleKey ?? tool.labelKey)"
           @click="selectTool(tool.id, tool.panel)"
         >
           <span class="text-lg leading-none" aria-hidden="true">{{ tool.icon }}</span>
-          <span class="max-w-full truncate">{{ tool.label }}</span>
+          <span class="max-w-full truncate">{{ t(tool.labelKey) }}</span>
         </button>
 
         <span class="mx-0.5 h-8 w-px shrink-0 bg-slate-200" aria-hidden="true" />
@@ -797,12 +801,12 @@ onBeforeUnmount(() => {
               : 'text-slate-700 hover:bg-brand-50'
           "
           :aria-expanded="openPanel === item.id"
-          :aria-label="item.title"
-          :title="item.title"
+          :aria-label="t(item.labelKey)"
+          :title="t(item.labelKey)"
           @click="togglePanel(item.id)"
         >
           <span class="text-lg leading-none" aria-hidden="true">{{ item.icon }}</span>
-          <span class="max-w-full truncate">{{ item.label }}</span>
+          <span class="max-w-full truncate">{{ t(item.labelKey) }}</span>
         </button>
 
         <button
@@ -814,13 +818,15 @@ onBeforeUnmount(() => {
               : 'text-slate-700 hover:bg-brand-50'
           "
           :aria-pressed="props.transparent"
-          aria-label="Modalità trasparente"
-          title="Modalità trasparente"
+          :aria-label="t('tool.transparentTitle')"
+          :title="t('tool.transparentTitle')"
           @click="emit('toggle-transparent')"
         >
           <span class="text-lg leading-none" aria-hidden="true">👻</span>
-          <span class="max-w-full truncate">Trasparente</span>
+          <span class="max-w-full truncate">{{ t('tool.transparent') }}</span>
         </button>
+
+        <LanguageSelect compact />
 
         <span class="mx-0.5 h-8 w-px shrink-0 bg-slate-200" aria-hidden="true" />
 
@@ -828,8 +834,8 @@ onBeforeUnmount(() => {
           v-if="persistent"
           type="button"
           class="flex h-12 w-[58px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl px-0.5 text-[10px] font-bold leading-none text-slate-700 transition hover:bg-brand-50"
-          title="Salvataggi"
-          aria-label="Salvataggi"
+          :title="t('tool.saves')"
+          :aria-label="t('tool.saves')"
           @click="openLibrary"
         >
           <svg
@@ -845,19 +851,19 @@ onBeforeUnmount(() => {
             <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
             <path d="M3 10h18" />
           </svg>
-          <span>Salvataggi</span>
+          <span>{{ t('tool.saves') }}</span>
         </button>
 
         <button
           type="button"
           class="flex h-12 w-[58px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl px-0.5 text-[10px] font-bold leading-none text-slate-700 transition hover:bg-brand-50 disabled:opacity-50"
           :disabled="busy === 'image'"
-          title="Immagine"
-          aria-label="Immagine"
+          :title="t('tool.image')"
+          :aria-label="t('tool.image')"
           @click="triggerImageInsert"
         >
           <span class="text-lg leading-none" aria-hidden="true">📷</span>
-          <span>Immagine</span>
+          <span>{{ t('tool.image') }}</span>
         </button>
         <input
           ref="imageInput"

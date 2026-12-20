@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import type { WhiteboardProfile } from '../types';
+import { t } from '../i18n';
+import LanguageSelect from './LanguageSelect.vue';
 
 const props = withDefaults(
   defineProps<{
@@ -75,19 +77,19 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
         <div class="flex items-start justify-between gap-3 border-b border-slate-100 p-4 sm:p-5">
           <div>
             <p class="text-[11px] font-bold uppercase tracking-wider text-brand-600">
-              Lavagna interattiva
+              {{ t('app.workspaceTitle') }}
             </p>
             <h2
               id="whiteboard-profile-title"
               class="font-display text-xl font-bold text-brand-700 sm:text-2xl"
             >
-              Chi usa la lavagna?
+              {{ t('profiles.title') }}
             </h2>
             <p class="mt-1 text-xs font-semibold text-slate-500 sm:text-sm">
               {{
                 profiles.length
-                  ? 'Scegli un profilo oppure creane uno nuovo.'
-                  : 'Crea il primo profilo per iniziare. I lavori restano su questo dispositivo.'
+                  ? t('profiles.hintChoose')
+                  : t('profiles.hintCreate')
               }}
             </p>
           </div>
@@ -95,8 +97,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
             v-if="canClose"
             type="button"
             class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-600 transition hover:bg-slate-200"
-            aria-label="Chiudi selezione profilo"
-            title="Chiudi"
+            :aria-label="t('profiles.closeAria')"
+            :title="t('profiles.closeTitle')"
             @click="emit('close')"
           >
             <svg
@@ -129,7 +131,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
                 type="button"
                 class="flex min-h-14 min-w-0 flex-1 items-center gap-3 rounded-xl px-2 text-left disabled:opacity-50"
                 :disabled="busy"
-                :aria-label="`Apri profilo ${profile.name}`"
+                :aria-label="t('profiles.openAria', { name: profile.name })"
                 @click="emit('select', profile)"
               >
                 <span
@@ -146,10 +148,10 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
                     v-if="profile.id === activeProfileId"
                     class="block text-[11px] font-bold text-brand-600"
                   >
-                    Profilo in uso
+                    {{ t('profiles.inUse') }}
                   </span>
                   <span v-else class="block text-[11px] font-semibold text-slate-400">
-                    Apri i salvataggi
+                    {{ t('profiles.openSaves') }}
                   </span>
                 </span>
               </button>
@@ -157,8 +159,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
                 type="button"
                 class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-slate-400 transition hover:bg-red-50 hover:text-red-600 disabled:opacity-40"
                 :disabled="busy"
-                :aria-label="`Elimina profilo ${profile.name}`"
-                :title="`Elimina profilo ${profile.name}`"
+                :aria-label="t('profiles.deleteAria', { name: profile.name })"
+                :title="t('profiles.deleteAria', { name: profile.name })"
                 @click="emit('delete', profile)"
               >
                 <svg
@@ -182,7 +184,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
               for="whiteboard-profile-name"
               class="mb-2 block text-xs font-bold uppercase tracking-wide text-slate-500"
             >
-              Nuovo profilo
+              {{ t('profiles.newProfile') }}
             </label>
             <div class="flex flex-col gap-2 sm:flex-row">
               <input
@@ -191,9 +193,9 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
                 type="text"
                 maxlength="40"
                 autocomplete="off"
-                placeholder="Nome del profilo"
+                :placeholder="t('profiles.namePlaceholder')"
                 class="min-h-12 min-w-0 flex-1 rounded-2xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-brand-400 focus:ring-2 focus:ring-brand-100"
-                aria-label="Nome profilo"
+                :aria-label="t('profiles.nameAria')"
                 @blur="trimmedName = !name.trim()"
               />
               <button
@@ -201,18 +203,20 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
                 class="min-h-12 shrink-0 rounded-2xl bg-brand-600 px-5 text-sm font-bold text-white shadow-sm transition hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-50"
                 :disabled="busy || !name.trim()"
               >
-                Crea profilo
+                {{ t('profiles.create') }}
               </button>
             </div>
             <p v-if="trimmedName" class="mt-2 text-xs font-semibold text-red-600">
-              Inserisci un nome per il profilo.
+              {{ t('profiles.nameRequired') }}
             </p>
           </form>
         </div>
 
         <div class="border-t border-slate-100 bg-slate-50/70 px-4 py-3 text-[11px] font-semibold text-slate-500 sm:px-5">
-          Salvataggi e impostazioni sono conservati solo in questo browser. Esporta la lezione
-          per avere una copia di backup.
+          <div class="mb-2 flex justify-end">
+            <LanguageSelect />
+          </div>
+          {{ t('profiles.footer') }}
         </div>
       </div>
     </div>

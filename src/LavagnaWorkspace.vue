@@ -35,6 +35,7 @@ import type {
   WhiteboardSaveSummary,
 } from './types';
 import { useWhiteboardStore } from './store';
+import { t } from './i18n';
 
 interface ToastMessage {
   message: string;
@@ -46,6 +47,7 @@ const props = withDefaults(
     mode?: 'sidecar' | 'standalone' | 'dual-pane';
     persist?: boolean;
     laneLabel?: string;
+    laneLabelKey?: 'dual.user1' | 'dual.user2';
     transparent?: boolean;
     desktop?: boolean;
   }>(),
@@ -99,6 +101,10 @@ const pageLabel = computed(() => {
   return `${index + 1} / ${store.pages.length}`;
 });
 
+const laneLabel = computed(() =>
+  props.laneLabelKey ? t(props.laneLabelKey) : props.laneLabel || t('app.whiteboard'),
+);
+
 function goBack(): void {
   if (props.mode === 'standalone') {
     if (window.history.length > 1) window.history.back();
@@ -150,9 +156,9 @@ async function performSave(showFeedback: boolean): Promise<void> {
       lastSavedAt.value = new Date(summary.updatedAt);
       upsertSave(summary);
     }
-    if (showFeedback) notify('Lavagna salvata sul dispositivo', 'success');
+    if (showFeedback) notify(t('workspace.saved'), 'success');
   } catch {
-    if (showFeedback) notify('Salvataggio non riuscito', 'error');
+    if (showFeedback) notify(t('workspace.saveFailed'), 'error');
   } finally {
     saving.value = false;
   }
@@ -163,7 +169,7 @@ function saveNow(showFeedback = false): Promise<void> {
   if (!loaded.value || !activeProfile.value || !currentSave.value) {
     return Promise.resolve();
   }
-  if (showFeedback && saving.value) notify('Salvataggio in corso…', 'success');
+  if (showFeedback && saving.value) notify(t('workspace.saving'), 'success');
   saveQueue = saveQueue.then(() => performSave(showFeedback));
   return saveQueue;
 }
@@ -178,7 +184,7 @@ function savePreferencesNow(): Promise<void> {
   if (!profile || !loaded.value) return Promise.resolve();
   const snapshot = { ...store.settings };
   return saveProfileSettings(profile.id, snapshot).catch(() => {
-    notify('Impossibile salvare le impostazioni', 'error');
+    notify(t('workspace.settingsSaveFailed'), 'error');
   });
 }
 
@@ -216,9 +222,9 @@ function exportLessonNow(): void {
   try {
     exportLessonFile(buildDocument(store.pages, store.activePageId));
     store.markExported();
-    notify('Lezione esportata', 'success');
+    notify(t('workspace.exported'), 'success');
   } catch {
-    notify('Esportazione non riuscita', 'error');
+    notify(t('workspace.exportFailed'), 'error');
   }
 }
 
@@ -238,7 +244,7 @@ function onDocumentImported(): void {
 
 function onImageSelected(image: { src: string; width: number; height: number }): void {
   stageRef.value?.insertImage(image);
-  notify('Immagine inserita nel foglio', 'success');
+  notify(t('workspace.imageInserted'), 'success');
 }
 
 function isTypingTarget(target: EventTarget | null): boolean {
@@ -377,9 +383,9 @@ function onPaste(event: ClipboardEvent): void {
     void fileToOptimizedImage(file, MAX_IMAGE_DIMENSION)
       .then((image) => {
         stageRef.value?.insertImage(image);
-        notify('Immagine incollata nel foglio', 'success');
+        notify(t('workspace.imagePasted'), 'success');
       })
-      .catch(() => notify('Impossibile incollare questa immagine', 'error'));
+      .catch(() => notify(t('workspace.pasteImageFailed'), 'error'));
     return;
   }
 }
@@ -497,11 +503,11 @@ async function runDayRollover(): Promise<boolean> {
     hidContent = false;
     await nextTick();
     stageRef.value?.resetView();
-    notify('Nuovo giorno: creato il salvataggio di oggi', 'success');
+    notify(t('workspace.newDay'), 'success');
     return true;
   } catch {
     if (hidContent) loaded.value = true;
-    notify('Impossibile creare il salvataggio di oggi', 'error');
+    notify(t('workspace.newDayFailed'), 'error');
     return false;
   }
 }
@@ -526,7 +532,7 @@ async function openLibrary(): Promise<void> {
     saves.value = await listSaveSummaries(currentProfile.id);
     libraryOpen.value = true;
   } catch {
-    notify('Impossibile leggere i salvataggi', 'error');
+    notify(t('workspace.libraryReadFailed'), 'error');
   }
 }
 
@@ -542,9 +548,9 @@ async function selectProfile(profile: WhiteboardProfile): Promise<void> {
       persistCurrent: Boolean(activeProfile.value && loaded.value),
     });
     profilePickerOpen.value = false;
-    notify(`Profilo aperto: ${profile.name}`, 'success');
+    notify(t('workspace.profileOpened', { name: profile.name }), 'success');
   } catch {
-    notify('Impossibile aprire il profilo', 'error');
+    notify(t('workspace.profileOpenFailed'), 'error');
   } finally {
     busy.value = false;
   }
@@ -560,10 +566,10 @@ async function handleCreateProfile(name: string): Promise<void> {
       persistCurrent: Boolean(activeProfile.value && loaded.value),
     });
     profilePickerOpen.value = false;
-    notify(`Profilo "${profile.name}" creato`, 'success');
+    notify(t('workspace.profileCreated', { name: profile.name }), 'success');
   } catch (error) {
     notify(
-      error instanceof Error ? error.message : 'Impossibile creare il profilo',
+      error instanceof Error ? error.message : t('workspace.profileCreateFailed'),
       'error',
     );
   } finally {
@@ -575,7 +581,7 @@ async function handleDeleteProfile(profile: WhiteboardProfile): Promise<void> {
   if (busy.value) return;
   if (
     !window.confirm(
-      `Eliminare il profilo "${profile.name}" e tutti i suoi salvataggi?`,
+      t('workspace.deleteProfileConfirm', { name: profile.name }),
     )
   ) {
     return;
@@ -601,10 +607,10 @@ async function handleDeleteProfile(profile: WhiteboardProfile): Promise<void> {
       libraryOpen.value = false;
       profilePickerOpen.value = true;
     }
-    notify('Profilo eliminato', 'success');
+    notify(t('workspace.profileDeleted'), 'success');
   } catch {
     if (isActive) loaded.value = true;
-    notify('Impossibile eliminare il profilo', 'error');
+    notify(t('workspace.profileDeleteFailed'), 'error');
   } finally {
     busy.value = false;
   }
@@ -627,10 +633,10 @@ async function openSaveFromLibrary(saveId: string): Promise<void> {
     saves.value = await listSaveSummaries(profile.id);
     loaded.value = true;
     libraryOpen.value = false;
-    notify(`Aperto: ${target.title}`, 'success');
+    notify(t('workspace.saveOpened', { title: target.title }), 'success');
   } catch {
     loaded.value = Boolean(activeProfile.value && currentSave.value);
-    notify('Impossibile aprire il salvataggio', 'error');
+    notify(t('workspace.saveOpenFailed'), 'error');
   } finally {
     busy.value = false;
   }
@@ -664,9 +670,9 @@ async function addManualSave(): Promise<void> {
     lastSavedAt.value = new Date(summary.updatedAt);
     saves.value = await listSaveSummaries(currentProfile.id);
     libraryOpen.value = false;
-    notify(`Nuovo salvataggio: ${summary.title}`, 'success');
+    notify(t('workspace.newSaveCreated', { title: summary.title }), 'success');
   } catch {
-    notify('Impossibile creare un nuovo salvataggio', 'error');
+    notify(t('workspace.newSaveFailed'), 'error');
   } finally {
     busy.value = false;
   }
@@ -679,8 +685,8 @@ async function deleteSaveFromLibrary(
   if (!profile || busy.value) return;
   const deletingCurrent = currentSave.value?.id === save.id;
   const message = deletingCurrent
-    ? `Eliminare "${save.title}"? È il salvataggio aperto: ne verrà aperto un altro.`
-    : `Eliminare "${save.title}"?`;
+    ? t('workspace.deleteSaveConfirmCurrent', { title: save.title })
+    : t('workspace.deleteSaveConfirm', { title: save.title });
   if (!window.confirm(message)) return;
   busy.value = true;
   let hidContent = false;
@@ -717,10 +723,10 @@ async function deleteSaveFromLibrary(
       await deleteSaveRecord(save.id);
       saves.value = await listSaveSummaries(profile.id);
     }
-    notify('Salvataggio eliminato', 'success');
+    notify(t('workspace.saveDeleted'), 'success');
   } catch {
     if (hidContent) loaded.value = true;
-    notify('Impossibile eliminare il salvataggio', 'error');
+    notify(t('workspace.saveDeleteFailed'), 'error');
   } finally {
     busy.value = false;
   }
@@ -735,7 +741,7 @@ async function switchProfileFromLibrary(): Promise<void> {
     profiles.value = await listProfiles();
     profilePickerOpen.value = true;
   } catch {
-    notify('Impossibile cambiare profilo', 'error');
+    notify(t('workspace.switchProfileFailed'), 'error');
   } finally {
     busy.value = false;
   }
@@ -780,8 +786,8 @@ onMounted(async () => {
   if (!isPersistent.value) {
     const now = new Date().toISOString();
     activeProfile.value = {
-      id: `lane-${props.laneLabel || 'local'}`,
-      name: props.laneLabel || 'Lavagna',
+      id: `lane-${props.laneLabelKey ?? (props.laneLabel || 'local')}`,
+      name: laneLabel.value,
       createdAt: now,
       updatedAt: now,
       lastActiveDate: null,
@@ -806,7 +812,7 @@ onMounted(async () => {
       profilePickerOpen.value = true;
     }
   } catch {
-    notify('Impossibile accedere ai salvataggi locali', 'error');
+    notify(t('workspace.localAccessFailed'), 'error');
     profilePickerOpen.value = true;
   }
 
@@ -861,8 +867,8 @@ onBeforeUnmount(() => {
             v-if="props.mode !== 'dual-pane' && !props.desktop"
             href="/"
             class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-slate-600 transition hover:bg-brand-50 hover:text-brand-700"
-            aria-label="Torna alla home"
-            title="Indietro"
+            :aria-label="t('workspace.backHome')"
+            :title="t('workspace.back')"
             @click.prevent="goBack"
           >
             <svg
@@ -880,17 +886,17 @@ onBeforeUnmount(() => {
             </svg>
           </a>
           <span
-            v-if="props.laneLabel"
+            v-if="props.laneLabel || props.laneLabelKey"
             class="max-w-24 truncate rounded-xl bg-brand-50 px-2 py-1 text-[11px] font-bold text-brand-700"
           >
-            {{ props.laneLabel }}
+            {{ laneLabel }}
           </span>
           <span class="mx-0.5 h-8 w-px bg-slate-200" aria-hidden="true" />
           <button
             type="button"
             class="flex h-11 w-9 items-center justify-center rounded-xl text-2xl font-bold text-slate-600 transition hover:bg-brand-50 disabled:opacity-30"
-            aria-label="Pagina precedente"
-            title="Pagina precedente"
+            :aria-label="t('workspace.prevPage')"
+            :title="t('workspace.prevPage')"
             :disabled="store.activePageIndex <= 0"
             @click="goToPage(-1)"
           >
@@ -913,8 +919,8 @@ onBeforeUnmount(() => {
           <button
             type="button"
             class="flex h-11 w-9 items-center justify-center rounded-xl text-slate-600 transition hover:bg-brand-50 disabled:opacity-30"
-            aria-label="Pagina successiva"
-            title="Pagina successiva"
+            :aria-label="t('workspace.nextPage')"
+            :title="t('workspace.nextPage')"
             :disabled="store.activePageIndex >= store.pages.length - 1"
             @click="goToPage(1)"
           >
@@ -934,8 +940,8 @@ onBeforeUnmount(() => {
           <button
             type="button"
             class="flex h-11 w-9 items-center justify-center rounded-xl text-xl font-bold text-brand-700 transition hover:bg-brand-50"
-            aria-label="Aggiungi pagina"
-            title="Aggiungi pagina"
+            :aria-label="t('workspace.addPage')"
+            :title="t('workspace.addPage')"
             @click="store.addPage()"
           >
             +
@@ -948,8 +954,8 @@ onBeforeUnmount(() => {
           <button
             type="button"
             class="flex h-11 w-10 items-center justify-center rounded-xl text-slate-600 transition hover:bg-brand-50 disabled:opacity-30"
-            aria-label="Annulla"
-            title="Annulla (Ctrl+Z)"
+            :aria-label="t('workspace.undo')"
+            :title="t('workspace.undoTitle')"
             :disabled="!store.canUndo"
             @click="store.undo()"
           >
@@ -970,8 +976,8 @@ onBeforeUnmount(() => {
           <button
             type="button"
             class="flex h-11 w-10 items-center justify-center rounded-xl text-slate-600 transition hover:bg-brand-50 disabled:opacity-30"
-            aria-label="Ripeti"
-            title="Ripeti (Ctrl+Y)"
+            :aria-label="t('workspace.redo')"
+            :title="t('workspace.redoTitle')"
             :disabled="!store.canRedo"
             @click="store.redo()"
           >
@@ -994,8 +1000,8 @@ onBeforeUnmount(() => {
             <button
               type="button"
               class="flex h-11 w-10 items-center justify-center rounded-xl text-slate-600 transition hover:bg-brand-50"
-              aria-label="Salva ora"
-              title="Salva ora"
+              :aria-label="t('workspace.saveNow')"
+              :title="t('workspace.saveNow')"
               @click="saveNow(true)"
             >
               <svg
@@ -1017,8 +1023,8 @@ onBeforeUnmount(() => {
             <button
               type="button"
               class="flex h-11 w-10 items-center justify-center rounded-xl text-slate-600 transition hover:bg-brand-50"
-              aria-label="Cronologia"
-              title="Cronologia dei salvataggi"
+              :aria-label="t('workspace.history')"
+              :title="t('workspace.historyTitle')"
               @click="openLibrary"
             >
               <svg
@@ -1042,8 +1048,8 @@ onBeforeUnmount(() => {
             <button
               type="button"
               class="flex h-11 w-10 items-center justify-center rounded-xl text-base text-slate-600 transition hover:bg-brand-50"
-              aria-label="Modalità 2 utenti"
-              title="Modalità 2 utenti"
+              :aria-label="t('workspace.dualMode')"
+              :title="t('workspace.dualMode')"
               @click="emit('toggle-dual')"
             >
               👥
@@ -1052,8 +1058,8 @@ onBeforeUnmount(() => {
               v-if="!props.desktop"
               type="button"
               class="flex h-11 w-10 items-center justify-center rounded-xl text-base text-slate-600 transition hover:bg-brand-50"
-              aria-label="Finestra fluttuante PiP"
-              title="Finestra fluttuante PiP / trasparente"
+              :aria-label="t('workspace.pip')"
+              :title="t('workspace.pipTitle')"
               @click="emit('toggle-pip')"
             >
               🪟
@@ -1061,8 +1067,8 @@ onBeforeUnmount(() => {
             <button
               type="button"
               class="flex h-11 w-10 items-center justify-center rounded-xl text-slate-600 transition hover:bg-brand-50"
-              aria-label="Schermo intero"
-              title="Schermo intero"
+              :aria-label="t('workspace.fullscreen')"
+              :title="t('workspace.fullscreen')"
               @click="emit('toggle-fullscreen')"
             >
               <svg
@@ -1103,9 +1109,11 @@ onBeforeUnmount(() => {
       v-else
       class="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 bg-gradient-to-br from-brand-50 via-white to-sky-50 p-6 text-center"
     >
-      <p class="font-display text-2xl font-bold text-brand-700">Lavagna interattiva</p>
+      <p class="font-display text-2xl font-bold text-brand-700">
+        {{ t('app.workspaceTitle') }}
+      </p>
       <p class="max-w-sm text-sm font-semibold text-slate-500">
-        Scegli un profilo per ritrovare i tuoi salvataggi su questo dispositivo.
+        {{ t('app.loadingHint') }}
       </p>
     </div>
 

@@ -1,4 +1,5 @@
 import { DEFAULT_BACKGROUND, createId, createPage } from './constants';
+import { currentLocaleTag, t } from './i18n';
 import type {
   BoardObject,
   GeometryInstrument,
@@ -246,11 +247,11 @@ export async function importLessonFile(file: File): Promise<WhiteboardDocument> 
   try {
     parsed = JSON.parse(text);
   } catch {
-    throw new Error('Il file selezionato non è un file di lezione valido.');
+    throw new Error(t('storage.invalidLesson'));
   }
   const document = normalizeDocument(parsed);
   if (!document) {
-    throw new Error('Il file selezionato non contiene una lavagna valida.');
+    throw new Error(t('storage.invalidBoard'));
   }
   return document;
 }
@@ -285,14 +286,14 @@ export async function printPages(pages: WhiteboardPage[]): Promise<void> {
   const documentRef = iframe.contentDocument;
   if (!documentRef) {
     iframe.remove();
-    throw new Error('Impossibile preparare la stampa.');
+    throw new Error(t('storage.printFailed'));
   }
   documentRef.open();
   documentRef.write(`<!doctype html>
-<html lang="it">
+<html lang="${currentLocaleTag()}">
 <head>
   <meta charset="utf-8" />
-  <title>Lavagna interattiva</title>
+  <title>${t('app.workspaceTitle')}</title>
   <style>
     @page { size: landscape; margin: 0; }
     html, body { margin: 0; padding: 0; background: white; }

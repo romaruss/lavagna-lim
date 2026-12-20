@@ -48,6 +48,7 @@ import type {
   WhiteboardPage,
 } from '../types';
 import { useWhiteboardStore } from '../store';
+import { t } from '../i18n';
 
 type HandleId = 'nw' | 'n' | 'ne' | 'e' | 'se' | 's' | 'sw' | 'w';
 const HANDLE_IDS: HandleId[] = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'];
@@ -1413,7 +1414,7 @@ defineExpose({
       :style="textEditorStyle"
       spellcheck="false"
       autocomplete="off"
-      aria-label="Modifica testo"
+      :aria-label="t('stage.editTextAria')"
       @blur="commitTextEditing"
       @keydown.esc.stop.prevent="cancelTextEditing"
       @keydown.ctrl.enter.stop.prevent="commitTextEditing"
@@ -1426,8 +1427,8 @@ defineExpose({
       type="button"
       class="absolute bottom-3 right-3 z-20 flex h-10 min-w-16 items-center justify-center rounded-full border border-white/80 bg-white/95 px-3 text-sm font-bold text-slate-600 shadow-lg backdrop-blur transition hover:bg-brand-50 hover:text-brand-700"
       :class="store.activeTool === 'mouse' ? 'pointer-events-auto' : ''"
-      aria-label="Ripristina vista 100% e centra il foglio"
-      title="Clic per tornare al 100% e centrare il foglio"
+      :aria-label="t('stage.resetViewAria')"
+      :title="t('stage.resetViewTitle')"
       @pointerdown.stop
       @mousedown.stop
       @dblclick.stop
