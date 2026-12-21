@@ -1,133 +1,133 @@
-# Lavagna LIM
+# Limly
 
-Lavagna interattiva **multi-piattaforma** per LIM, scuola, tablet e PC.
-Un unico codice (Vue 3 + Vite + Pinia + Tauri 2) che diventa:
+[![CI](https://github.com/romaruss/limly/actions/workflows/ci.yml/badge.svg)](https://github.com/romaruss/limly/actions/workflows/ci.yml)
 
-- **web app standalone**: https://romaruss.github.io/lavagna-lim/
-- **sidecar** del sito `sito-scuola-vibe` (rotta `/lavagna`)
-- **eseguibile desktop** Windows, Linux e macOS (trasparente, sempre in primo
-  piano, click-through sulle applicazioni sottostanti)
+**Limly** is a lightweight interactive whiteboard for classrooms, tablets, and desktop computers. One codebase — Vue 3, Vite, Pinia, and Tauri 2 — powers a browser app, a multilingual landing page, and native desktop builds for Windows, Linux, and macOS.
 
-## Architettura: una sola fonte di verità
+- **Web app:** https://romaruss.github.io/limly/
+- **Project site:** built from [`site/`](site) and ready for Cloudflare Pages as `/` with the online whiteboard at `/app/` and localized pages at `/en/`, `/fr/`, and `/de/`.
+- **Desktop app:** transparent, always-on-top, click-through window with global shortcuts.
+- **Source:** https://github.com/romaruss/limly
 
-Questo repository è la fonte di verità della lavagna:
+## Explore Strumenti Didattici
 
-```
-lavagna-lim/
-├─ src/                      codice condiviso (Vue, store, render, geometria, storage)
-├─ index.html / vite.config.ts  entry e build web standalone
-├─ scripts/set-version.mjs   allinea versione in package.json, Cargo.toml, tauri.conf.json
-├─ src-tauri/                guscio desktop Tauri 2
+Limly is part of the **Strumenti Didattici** ecosystem: games, worksheets, and classroom tools for primary school. Visit the project website to discover all the activities:
+
+**https://strumenti-matematica.vercel.app**
+
+## Features
+
+- **Complete drawing kit:** pen, highlighter, eraser, shapes, text, images, backgrounds, and multiple pages on an infinite canvas.
+- **Geometry tools:** interactive ruler, set square, protractor, and compass with multiple instances.
+- **Handwriting recognition:** local, experimental recognition to straighten handwritten notes or convert selected strokes into editable text. The model runs on-device with ONNX Runtime Web; nothing is uploaded.
+- **Classroom utilities:** dice, random number, curtain, and timer.
+- **Desktop/LIM mode:** real transparent background, always-on-top window, click-through, borderless window with drag handle, minimize and close controls.
+- **Lessons and saves:** local IndexedDB profiles, autosave, daily saves, history, PNG export, print/PDF, and `.lavagna.json` lesson files.
+- **Two-user mode:** two independent whiteboards side by side.
+- **Multilingual UI:** Italian, English, French, and German.
+- **Offline-first:** the web app, model, and runtime are served from the same origin; the desktop app needs no network connection.
+
+### Handwriting recognition notes
+
+- The bundled model is [AccuScan](public/models/ACCUSCAN-LICENSE.txt) (MIT, ~4.8 MB) and is trained on English/ASCII handwriting. It does not support accented letters and may confuse similar characters; always review the text in the correction prompt.
+- The model and ONNX Runtime assets are loaded lazily on first use, so normal drawing stays fast and the main bundle stays small.
+- Recognition is processed entirely on the device.
+
+## Repository layout
+
+```text
+limly/
+├─ src/                      shared Vue app (store, rendering, geometry, storage, recognition)
+├─ public/                   app assets, OCR model, generated ORT runtime
+├─ site/                     static multilingual landing page source
+├─ scripts/
+│  ├─ build-site.mjs         builds site-dist/ and embeds the web app at /app/
+│  ├─ copy-ort-runtime.mjs   copies the ONNX Runtime wasm before dev/build
+│  └─ set-version.mjs        keeps package.json, Cargo.toml, Cargo.lock, tauri.conf.json in sync
+├─ src-tauri/                Tauri 2 desktop shell
+├─ wrangler.toml             Cloudflare Pages configuration
 └─ .github/workflows/
-   ├─ ci.yml                 type-check, build web, cargo check
-   ├─ release.yml            installer Win/Linux/Mac + zip web + GitHub Release
-   └─ deploy-web.yml         pubblicazione web standalone su GitHub Pages
+   ├─ ci.yml                 type-check, web build, landing build, cargo check
+   ├─ release.yml            desktop installers, web zip, GitHub Release
+   ├─ deploy-web.yml         standalone web app on GitHub Pages
+   └─ deploy-site.yml        landing + online app on Cloudflare Pages
 ```
 
-Il sito `sito-scuola-vibe` consuma lo stesso sorgente tramite un **git
-submodule** in `packages/lavagna`; la rotta `/lavagna` importa
-`@lavagna/LavagnaApp.vue` come prima, senza copie duplicate.
+The school website repository can consume the same source as a git submodule at `packages/lavagna`; update the submodule URL to `https://github.com/romaruss/limly.git` after the rename.
 
-### Aggiornare il sito a una nuova versione della lavagna
+## Development
 
-```sh
-# nel repo sito-scuola-vibe
-git submodule update --init --recursive   # primo clone
-cd packages/lavagna
-git fetch --tags
-git checkout v1.2.3                       # tag rilasciato
-cd ../..
-git add packages/lavagna
-git commit -m "Aggiorna lavagna a v1.2.3"
-```
-
-In alternativa il puntatore del submodule può essere aggiornato automaticamente
-da Renovate/Dependabot.
-
-### Perché Tauri 2
-
-| Esigenza | Come |
-| --- | --- |
-| Trasparenza reale della finestra | Finestra nativa con alpha (`transparent: true`) |
-| Operare sulle app sottostanti | `set_ignore_cursor_events(true)` a livello di sistema operativo |
-| Sempre sopra le altre app | `alwaysOnTop` / `setAlwaysOnTop` nativo |
-| Software leggero | WebView di sistema (WebView2 su Windows), binario di pochi MB |
-| Codice condiviso con il web | Stesso frontend Vue, funzioni native attivate solo se `isDesktop()` |
-
-Il bridge desktop (`src/desktop.ts`) usa l'API globale di Tauri
-(`withGlobalTauri: true` → `window.__TAURI__`), quindi **non servono dipendenze
-extra** quando il sorgente viene compilato dal sito o in versione web.
-
-## Funzionalità
-
-- Penna, evidenziatore, gomma, **mouse** (canvas trasparente ai clic),
-  selezione, mano, forme, testo, immagini, sfondi e pagine multiple.
-- Strumenti geometrici multi-istanza: righello, squadretta, goniometro, compasso.
-- Undo/redo, zoom, stampa, esportazione PNG, lezione `.lavagna.json`.
-- Salvataggi locali IndexedDB con profili, salvataggio giornaliero e cronologia.
-- Modalità 2 utenti con due lavagne indipendenti.
-- Strumenti di classe (dado, numero, tenda, timer).
-- **Desktop / LIM**: sfondo trasparente, click-through, sempre in primo piano,
-  finestra senza cornice con maniglia di trascinamento, riduci/chiudi.
-
-### Scorciatoie globali (desktop)
-
-| Scorciatoia | Azione |
-| --- | --- |
-| `Ctrl+Shift+M` | Attiva/disattiva click-through |
-| `Ctrl+Shift+H` | Nasconde/mostra la finestra della lavagna |
-
-## Comandi
+Requirements: Node.js 22+, npm, and for desktop builds the Tauri 2 prerequisites (Rust stable; Windows: Visual Studio C++ Build Tools and WebView2; Linux: `webkit2gtk-4.1-dev`, `libappindicator3-dev`, `librsvg2-dev`, `patchelf`; macOS: Xcode Command Line Tools).
 
 ```sh
 npm install
 
-# web standalone
-npm run dev               # sviluppo
-npm run build             # output in dist/
+# web app
+npm run dev                 # Vite dev server on port 5175
+npm run build               # type-check + production build in dist/
 
-# desktop (Tauri)
-npm run desktop:dev       # sviluppo finestra nativa
-npm run desktop:build     # installer/eseguibili in src-tauri/target/release/bundle/
+# multilingual landing page
+npm run site:build          # builds the app, then creates site-dist/
+npm run site:preview        # previews site-dist/ on port 4175
 
-# manutenzione
+# desktop app
+npm run desktop:dev
+npm run desktop:build
+
+# maintenance
 npm run type-check
-npm run version:set -- 1.2.3   # aggiorna package.json, Cargo.toml, Cargo.lock, tauri.conf.json
+npm run version:set -- 1.2.3
 ```
 
-Requisiti desktop in locale: Node 22+, Rust stabile e prerequisiti Tauri 2
-(Windows: VS Build Tools C++ + WebView2; Linux: `webkit2gtk-4.1-dev`,
-`libappindicator3-dev`, `librsvg2-dev`, `patchelf`; macOS: Xcode CLT).
+The Vite dev server listens on all interfaces (`0.0.0.0`) so it can be opened from a tablet or another device on the local network.
 
-## Release e deploy
+## Landing page and Cloudflare Pages
 
-1. Aggiorna la versione e crea il commit:
-   ```sh
-   npm run version:set -- 1.2.3
-   git commit -am "Rilascia v1.2.3"
-   git tag v1.2.3
-   git push origin main --follow-tags
-   ```
-2. Il workflow `release` (su tag `v*`) produce:
-   - GitHub Release con installer Windows (`msi`, `-setup.exe`, exe portable),
-     Linux (`.deb`, `.rpm`, `.AppImage`, pacchetto pacman), macOS (`.dmg`) e
-     `lavagna-web-vX.Y.Z.zip`;
-   - artifact del run per ogni piattaforma.
-   La versione del tag viene verificata contro `package.json` prima della pubblicazione.
-3. Push su `main` → `deploy-web` pubblica automaticamente la web standalone su
-   GitHub Pages.
-4. Ogni PR/push su `main` → `ci` esegue type-check, build web e `cargo check`.
+`npm run site:build` runs the web app build and generates `site-dist/`:
 
-Gli eseguibili non sono firmati: al primo avvio Windows SmartScreen può chiedere
-"Ulteriori informazioni" → "Esegui comunque"; su macOS Gatekeeper può richiedere
-l'apertura tramite clic destro → Apri.
+- `/` — Italian landing page
+- `/en/`, `/fr/`, `/de/` — localized landing pages
+- `/app/` — the complete Limly web app, including the OCR model and runtime
+- `/assets/`, `/styles.css`, `/app.js` — landing page assets
 
-## Note e limiti
+The Cloudflare Pages project is configured in `wrangler.toml` with `pages_build_output_dir = "site-dist"`. The `deploy-site` workflow builds `site-dist/` on every push to `main`, uploads it as an artifact, and deploys it to the `limly` Pages project when these repository secrets are configured:
 
-- Su Windows trasparenza e click-through usano il compositor nativo (DWM); su
-  Linux serve un compositor attivo e su Wayland alcune funzioni possono variare.
-- Le scorciatoie globali restano registrate finché l'app è in esecuzione.
-- I salvataggi restano locali (IndexedDB della WebView): nessun dato lascia il
-  dispositivo.
-- Se il click-through viene attivato e le scorciatoie globali non sono
-  disponibili nel sistema, chiudere e riavviare l'app (lo stato non è persistente).
+- `CLOUDFLARE_API_TOKEN`
+- `CLOUDFLARE_ACCOUNT_ID`
+
+Without the secrets the workflow stays green and skips the deploy step. To publish manually:
+
+```sh
+npm run site:build
+npx wrangler pages project create limly --production-branch=main
+npx wrangler pages deploy site-dist --project-name=limly --branch=main
+```
+
+The landing page links to the latest GitHub Release for desktop downloads and automatically resolves direct installer assets when the release API is available.
+
+## Releases
+
+```sh
+npm run version:set -- 1.2.3
+git commit -am "Release v1.2.3"
+git tag v1.2.3
+git push origin main --follow-tags
+```
+
+The `release` workflow verifies that the tag matches `package.json` and publishes:
+
+- Windows MSI, setup EXE, and portable executable
+- Linux DEB, RPM, AppImage, and Pacman packages
+- macOS DMG
+- `limly-web-vX.Y.Z.zip` standalone web build
+
+Desktop builds are unsigned. On first launch Windows SmartScreen may ask for confirmation; on macOS Gatekeeper may require right-click → Open.
+
+## Notes and limitations
+
+- Transparency and click-through rely on the native compositor: DWM on Windows, a running compositor on Linux, and native window APIs on macOS. Behaviour may vary on Wayland.
+- Global shortcuts stay registered while the app is running.
+- Saves remain local in IndexedDB; no data leaves the device.
+- If click-through is enabled and global shortcuts are unavailable, restart the app.
+- The handwriting model is English/ASCII and experimental; the correction prompt lets you fix the result before applying it.
+- Cloudflare Pages publishing requires the Cloudflare secrets above; the build and deploy workflow are already included in the repository.

@@ -1,12 +1,12 @@
 [package]
-name = "lavagna-lim"
+name = "limly"
 version = "1.0.0"
-description = "Lavagna interattiva trasparente per LIM"
+description = "Limly — lightweight interactive whiteboard for classrooms, desktop and web"
 edition = "2021"
 rust-version = "1.77.2"
 
 [lib]
-name = "lavagna_lim_lib"
+name = "limly_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]

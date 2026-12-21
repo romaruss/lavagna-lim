@@ -41,7 +41,7 @@ export interface ShapeObject {
   rotation: number;
 }
 
-export type TextFont = 'print' | 'uppercase' | 'serif';
+export type TextFont = 'print' | 'uppercase' | 'serif' | 'hand';
 
 export interface TextObject {
   id: string;

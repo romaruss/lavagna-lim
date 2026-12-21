@@ -1,8 +1,8 @@
 import type { MessageKey } from './it';
 
 const de: Record<MessageKey, string> = {
-  'app.title': 'Interaktives Whiteboard',
-  'app.workspaceTitle': 'Interaktives Whiteboard',
+  'app.title': 'Limly',
+  'app.workspaceTitle': 'Limly',
   'app.loadingHint': 'Wähle ein Profil, um deine Speicherungen auf diesem Gerät zu finden.',
   'app.whiteboard': 'Whiteboard',
   'app.dragWindow': 'Zum Verschieben des Fensters ziehen',
@@ -137,12 +137,19 @@ const de: Record<MessageKey, string> = {
   'options.customTextColor': 'Benutzerdefinierte Textfarbe',
   'options.straighten': 'Handschrift begradigen',
   'options.straightenNoStroke': 'Zum Begradigen eine Stiftschrift auswählen',
+  'options.straightenPrompt':
+    'Erkannter Text (lokal, experimentell). Korrigiere ihn und bestätige, um die Handschrift zu begradigen:',
+  'options.straightenEmpty': 'Die Erkennung hat keinen Text zum Begradigen ergeben',
   'options.straightened': 'Schrift begradigt',
   'options.convertToText': 'In Text umwandeln',
   'options.convertNoSelection': 'Elemente zum Umwandeln in Text auswählen',
-  'options.convertPrompt': 'Text für das Schreibfeld',
+  'options.convertPrompt':
+    'Erkannter Text (lokal, experimentell). Korrigiere ihn und bestätige, um das Textfeld zu erstellen:',
   'options.convertEmpty': 'Gib einen Text ein, um die Auswahl umzuwandeln',
   'options.converted': 'Schrift in Text umgewandelt',
+  'options.recognizing': 'Erkennung…',
+  'options.recognitionFailed':
+    'Erkennung fehlgeschlagen: versuche es mit klarerer Handschrift erneut',
   'options.addGeometryAria': '{name} hinzufügen',
   'options.add': 'Hinzufügen',
   'options.instrumentAdded': '{name} zum Blatt hinzugefügt',
@@ -191,6 +198,7 @@ const de: Record<MessageKey, string> = {
   'font.print': 'Druckschrift',
   'font.uppercase': 'Großbuchstaben',
   'font.serif': 'Hohe Lesbarkeit',
+  'font.hand': 'Handschrift',
 
   'textSize.small': 'Klein',
   'textSize.medium': 'Mittel',

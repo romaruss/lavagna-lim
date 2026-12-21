@@ -1,6 +1,9 @@
 node_modules
 dist
+site-dist
+.wrangler
 .vite
+public/ort
 *.local
 .DS_Store
 src-tauri/target

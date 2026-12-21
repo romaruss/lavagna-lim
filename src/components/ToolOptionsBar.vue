@@ -12,9 +12,10 @@ import {
   TEXT_FONTS,
   TEXT_SIZES,
 } from '../constants';
-import type { GeometryInstrumentKind, ShapeKind, TextFont } from '../types';
+import type { GeometryInstrumentKind, ShapeKind, StrokeObject, TextFont } from '../types';
 import { useWhiteboardStore } from '../store';
 import { t } from '../i18n';
+import { recognizeStrokes } from '../recognition/recognizeStrokes';
 
 type ToolPanel = 'pen' | 'highlighter' | 'eraser' | 'shapes' | 'text' | 'geometry';
 
@@ -26,6 +27,7 @@ const emit = defineEmits<{
 
 const store = useWhiteboardStore();
 const advanced = ref(false);
+const recognizing = ref(false);
 
 const FILL_COLORS = [
   '#ffffff',
@@ -106,37 +108,106 @@ function clearPage(): void {
   emit('notify', t('options.pageCleared'), 'success');
 }
 
-function straightenHandwriting(): void {
-  const changed = store.straightenSelectedStrokes();
-  if (!changed) {
-    emit('notify', t('options.straightenNoStroke'), 'error');
+function selectedPenStrokes(): StrokeObject[] {
+  return store.selectedObjects.filter(
+    (object): object is StrokeObject =>
+      object.type === 'stroke' && object.tool === 'pen' && object.points.length > 0,
+  );
+}
+
+async function recogniseAndReplace(mode: 'straighten' | 'convert'): Promise<void> {
+  const strokes = selectedPenStrokes();
+  if (!strokes.length) {
+    if (mode === 'straighten') {
+      if (!store.straightenSelectedStrokes()) {
+        emit('notify', t('options.straightenNoStroke'), 'error');
+        return;
+      }
+      emit('notify', t('options.straightened'), 'success');
+      return;
+    }
+    if (!store.selectedObjects.length) {
+      emit('notify', t('options.convertNoSelection'), 'error');
+      return;
+    }
+    const suggested = store.selectedObjects
+      .filter((object) => object.type === 'text')
+      .map((object) => (object.type === 'text' ? object.text : ''))
+      .join(' ');
+    const value = window.prompt(t('options.convertPrompt'), suggested);
+    if (value === null) return;
+    if (!store.replaceSelectedWithText(value)) {
+      emit('notify', t('options.convertEmpty'), 'error');
+      return;
+    }
+    emit('notify', t('options.converted'), 'success');
     return;
   }
-  emit('notify', t('options.straightened'), 'success');
+  if (recognizing.value) return;
+  recognizing.value = true;
+  const selectionIds = new Set(store.selectedObjects.map((object) => object.id));
+  try {
+    const result = await recognizeStrokes(strokes);
+    const current = store.selectedObjects;
+    if (
+      current.length !== selectionIds.size ||
+      current.some((object) => !selectionIds.has(object.id))
+    ) {
+      return;
+    }
+    const value = window.prompt(
+      t(mode === 'straighten' ? 'options.straightenPrompt' : 'options.convertPrompt'),
+      result.text,
+    );
+    if (value === null) return;
+    if (!value.trim()) {
+      emit(
+        'notify',
+        t(mode === 'straighten' ? 'options.straightenEmpty' : 'options.convertEmpty'),
+        'error',
+      );
+      return;
+    }
+    if (
+      !store.replaceSelectedWithText(
+        value,
+        mode === 'straighten'
+          ? {
+              fontFamily: 'hand',
+              ids: strokes.map((stroke) => stroke.id),
+              color: strokes[0]?.color,
+            }
+          : undefined,
+      )
+    ) {
+      emit('notify', t('options.convertEmpty'), 'error');
+      return;
+    }
+    emit(
+      'notify',
+      t(mode === 'straighten' ? 'options.straightened' : 'options.converted'),
+      'success',
+    );
+  } catch (error) {
+    console.error(error);
+    emit('notify', t('options.recognitionFailed'), 'error');
+  } finally {
+    recognizing.value = false;
+  }
+}
+
+function straightenHandwriting(): void {
+  void recogniseAndReplace('straighten');
 }
 
 function convertToTypedText(): void {
-  if (!store.selectedObjects.length) {
-    emit('notify', t('options.convertNoSelection'), 'error');
-    return;
-  }
-  const suggested = store.selectedObjects
-    .filter((object) => object.type === 'text')
-    .map((object) => (object.type === 'text' ? object.text : ''))
-    .join(' ');
-  const value = window.prompt(t('options.convertPrompt'), suggested);
-  if (value === null) return;
-  if (!store.replaceSelectedWithText(value)) {
-    emit('notify', t('options.convertEmpty'), 'error');
-    return;
-  }
-  emit('notify', t('options.converted'), 'success');
+  void recogniseAndReplace('convert');
 }
 </script>
 
 <template>
   <div
-    class="pointer-events-auto flex max-w-full items-center gap-2 overflow-x-auto overscroll-contain rounded-3xl border border-white/80 bg-white/95 p-2 shadow-2xl backdrop-blur"
+    class="pointer-events-auto flex w-max max-w-full flex-wrap items-center gap-2 overflow-x-auto overscroll-contain rounded-3xl border border-white/80 bg-white/95 p-2 shadow-2xl backdrop-blur"
     role="toolbar"
     :aria-label="t('options.aria')"
     @pointerdown.stop
@@ -221,7 +292,7 @@ function convertToTypedText(): void {
       </div>
       <div
         v-if="advanced"
-        class="flex shrink-0 items-center gap-2 border-l border-slate-200 pl-2"
+        class="flex max-w-full shrink-0 flex-wrap items-center gap-2 border-l border-slate-200 pl-2"
       >
         <label class="flex items-center gap-1.5 text-[11px] font-bold text-slate-600">
           {{ t('options.otherColor') }}
@@ -288,7 +359,7 @@ function convertToTypedText(): void {
       </div>
       <div
         v-if="advanced"
-        class="flex shrink-0 items-center gap-2 border-l border-slate-200 pl-2"
+        class="flex max-w-full shrink-0 flex-wrap items-center gap-2 border-l border-slate-200 pl-2"
       >
         <label class="flex items-center gap-1.5 text-[11px] font-bold text-slate-600">
           {{ t('options.otherColor') }}
@@ -338,7 +409,7 @@ function convertToTypedText(): void {
       </div>
       <div
         v-if="advanced"
-        class="flex shrink-0 items-center gap-2 border-l border-slate-200 pl-2"
+        class="flex max-w-full shrink-0 flex-wrap items-center gap-2 border-l border-slate-200 pl-2"
       >
         <button
           type="button"
@@ -393,7 +464,7 @@ function convertToTypedText(): void {
       </div>
       <div
         v-if="advanced"
-        class="flex shrink-0 items-center gap-2 border-l border-slate-200 pl-2"
+        class="flex max-w-full shrink-0 flex-wrap items-center gap-2 border-l border-slate-200 pl-2"
       >
         <input
           type="color"
@@ -514,7 +585,7 @@ function convertToTypedText(): void {
       </div>
       <div
         v-if="advanced"
-        class="flex shrink-0 items-center gap-2 border-l border-slate-200 pl-2"
+        class="flex max-w-full shrink-0 flex-wrap items-center gap-2 border-l border-slate-200 pl-2"
       >
         <div class="flex items-center gap-1">
           <button
@@ -544,18 +615,20 @@ function convertToTypedText(): void {
         <button
           type="button"
           class="min-h-9 shrink-0 whitespace-nowrap rounded-xl bg-white px-2 text-[11px] font-bold text-brand-700 ring-1 ring-slate-200 transition hover:bg-brand-50 disabled:opacity-40"
-          :disabled="!store.selectedObjects.some((object) => object.type === 'stroke')"
+          :disabled="recognizing || !store.selectedObjects.some((object) => object.type === 'stroke')"
+          :aria-busy="recognizing"
           @click="straightenHandwriting"
         >
-          {{ t('options.straighten') }}
+          {{ recognizing ? t('options.recognizing') : t('options.straighten') }}
         </button>
         <button
           type="button"
           class="min-h-9 shrink-0 whitespace-nowrap rounded-xl bg-white px-2 text-[11px] font-bold text-brand-700 ring-1 ring-slate-200 transition hover:bg-brand-50 disabled:opacity-40"
-          :disabled="!store.selectedObjects.length"
+          :disabled="recognizing || !store.selectedObjects.length"
+          :aria-busy="recognizing"
           @click="convertToTypedText"
         >
-          {{ t('options.convertToText') }}
+          {{ recognizing ? t('options.recognizing') : t('options.convertToText') }}
         </button>
       </div>
     </template>

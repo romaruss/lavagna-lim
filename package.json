@@ -1,13 +1,18 @@
 {
-  "name": "lavagna-lim",
+  "name": "limly",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Lavagna interattiva desktop per LIM: trasparente, sempre in primo piano e click-through sopra le applicazioni.",
+  "description": "Limly — lightweight interactive whiteboard for classrooms, desktop and web.",
   "scripts": {
+    "predev": "node scripts/copy-ort-runtime.mjs",
     "dev": "vite",
+    "prebuild": "node scripts/copy-ort-runtime.mjs",
     "build": "vue-tsc --noEmit && vite build",
     "preview": "vite preview",
+    "presite:build": "npm run build",
+    "site:build": "node scripts/build-site.mjs",
+    "site:preview": "vite preview --outDir site-dist --port 4175",
     "type-check": "vue-tsc --noEmit",
     "tauri": "tauri",
     "desktop:dev": "tauri dev",
@@ -15,6 +20,7 @@
     "version:set": "node scripts/set-version.mjs"
   },
   "dependencies": {
+    "onnxruntime-web": "^1.31.1",
     "pinia": "^2.3.1",
     "vue": "^3.5.46"
   },

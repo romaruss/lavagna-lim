@@ -1,6 +1,6 @@
 const it = {
-  'app.title': 'Lavagna LIM',
-  'app.workspaceTitle': 'Lavagna interattiva',
+  'app.title': 'Limly',
+  'app.workspaceTitle': 'Limly',
   'app.loadingHint': 'Scegli un profilo per ritrovare i tuoi salvataggi su questo dispositivo.',
   'app.whiteboard': 'Lavagna',
   'app.dragWindow': 'Trascina per spostare la finestra',
@@ -133,12 +133,19 @@ const it = {
   'options.customTextColor': 'Colore testo personalizzato',
   'options.straighten': 'Rettifica scritta',
   'options.straightenNoStroke': 'Seleziona una scritta a penna da rettificare',
+  'options.straightenPrompt':
+    'Testo riconosciuto (locale, sperimentale). Correggilo e conferma per rettificare la scrittura:',
+  'options.straightenEmpty': 'Il riconoscimento non ha prodotto testo da rettificare',
   'options.straightened': 'Scrittura rettificata',
   'options.convertToText': 'Converti in testo',
   'options.convertNoSelection': 'Seleziona gli elementi da convertire in testo',
-  'options.convertPrompt': 'Testo da inserire nel riquadro tipografico',
+  'options.convertPrompt':
+    'Testo riconosciuto (locale, sperimentale). Correggilo e conferma per creare il riquadro di testo:',
   'options.convertEmpty': 'Inserisci un testo per convertire la selezione',
   'options.converted': 'Scrittura convertita in testo',
+  'options.recognizing': 'Riconoscimento…',
+  'options.recognitionFailed':
+    'Riconoscimento non riuscito: riprova con una scritta più nitida',
   'options.addGeometryAria': 'Aggiungi {name}',
   'options.add': 'Aggiungi',
   'options.instrumentAdded': '{name} aggiunto sul foglio',
@@ -187,6 +194,7 @@ const it = {
   'font.print': 'Stampatello',
   'font.uppercase': 'Maiuscolo',
   'font.serif': 'Alta leggibilità',
+  'font.hand': 'Scrittura',
 
   'textSize.small': 'Piccolo',
   'textSize.medium': 'Medio',

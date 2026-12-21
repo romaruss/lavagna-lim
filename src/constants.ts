@@ -91,6 +91,11 @@ export const TEXT_FONTS: Array<{
     family: "'Nunito', Arial, sans-serif",
   },
   { value: 'serif', labelKey: 'font.serif', family: 'Verdana, Arial, sans-serif' },
+  {
+    value: 'hand',
+    labelKey: 'font.hand',
+    family: "'Patrick Hand', 'Segoe Print', 'Bradley Hand', cursive",
+  },
 ];
 
 export const TEXT_SIZES: Array<{ labelKey: MessageKey; value: number }> = [

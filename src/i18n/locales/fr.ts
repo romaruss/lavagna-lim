@@ -1,8 +1,8 @@
 import type { MessageKey } from './it';
 
 const fr: Record<MessageKey, string> = {
-  'app.title': 'Tableau blanc interactif',
-  'app.workspaceTitle': 'Tableau blanc interactif',
+  'app.title': 'Limly',
+  'app.workspaceTitle': 'Limly',
   'app.loadingHint': 'Choisissez un profil pour retrouver vos enregistrements sur cet appareil.',
   'app.whiteboard': 'Tableau blanc',
   'app.dragWindow': 'Faire glisser pour déplacer la fenêtre',
@@ -138,12 +138,19 @@ const fr: Record<MessageKey, string> = {
   'options.customTextColor': 'Couleur de texte personnalisée',
   'options.straighten': 'Redresser l’écriture',
   'options.straightenNoStroke': 'Sélectionnez une écriture au stylo à redresser',
+  'options.straightenPrompt':
+    'Texte reconnu (local, expérimental). Corrigez-le et confirmez pour redresser l’écriture :',
+  'options.straightenEmpty': 'La reconnaissance n’a produit aucun texte à redresser',
   'options.straightened': 'Écriture redressée',
   'options.convertToText': 'Convertir en texte',
   'options.convertNoSelection': 'Sélectionnez les éléments à convertir en texte',
-  'options.convertPrompt': 'Texte à placer dans le cadre typographique',
+  'options.convertPrompt':
+    'Texte reconnu (local, expérimental). Corrigez-le et confirmez pour créer le cadre de texte :',
   'options.convertEmpty': 'Saisissez un texte pour convertir la sélection',
   'options.converted': 'Écriture convertie en texte',
+  'options.recognizing': 'Reconnaissance…',
+  'options.recognitionFailed':
+    'Échec de la reconnaissance : réessayez avec une écriture plus nette',
   'options.addGeometryAria': 'Ajouter {name}',
   'options.add': 'Ajouter',
   'options.instrumentAdded': '{name} ajouté à la feuille',
@@ -192,6 +199,7 @@ const fr: Record<MessageKey, string> = {
   'font.print': 'Script',
   'font.uppercase': 'Majuscules',
   'font.serif': 'Haute lisibilité',
+  'font.hand': 'Écriture',
 
   'textSize.small': 'Petit',
   'textSize.medium': 'Moyen',

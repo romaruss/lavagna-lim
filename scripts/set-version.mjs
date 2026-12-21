@@ -39,7 +39,7 @@ update('src-tauri/Cargo.toml', (text, v) => {
 });
 
 update('src-tauri/Cargo.lock', (text, v) => {
-  const marker = 'name = "lavagna-lim"';
+  const marker = 'name = "limly"';
   const index = text.indexOf(marker);
   if (index < 0) return text;
   const blockEnd = text.indexOf('[[package]]', index);

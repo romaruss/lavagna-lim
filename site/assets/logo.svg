@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Limly">
+  <defs>
+    <linearGradient id="limly-bg" x1="8" y1="6" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#7c3aed" />
+      <stop offset="1" stop-color="#2dd4bf" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#limly-bg)" />
+  <rect x="10" y="13" width="44" height="32" rx="7" fill="#fff" />
+  <path d="M18 35c4.5-9.5 8.5-10 12.5-2.5S39 40 46 27" fill="none" stroke="#7c3aed" stroke-width="4" stroke-linecap="round" />
+  <path d="M24 51h16" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".85" />
+</svg>

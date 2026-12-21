@@ -1,8 +1,8 @@
 import type { MessageKey } from './it';
 
 const en: Record<MessageKey, string> = {
-  'app.title': 'Interactive whiteboard',
-  'app.workspaceTitle': 'Interactive whiteboard',
+  'app.title': 'Limly',
+  'app.workspaceTitle': 'Limly',
   'app.loadingHint': 'Choose a profile to find your saves on this device.',
   'app.whiteboard': 'Whiteboard',
   'app.dragWindow': 'Drag to move the window',
@@ -135,12 +135,18 @@ const en: Record<MessageKey, string> = {
   'options.customTextColor': 'Custom text color',
   'options.straighten': 'Straighten handwriting',
   'options.straightenNoStroke': 'Select handwriting to straighten',
+  'options.straightenPrompt':
+    'Recognised text (local, experimental). Edit it and confirm to straighten the handwriting:',
+  'options.straightenEmpty': 'Recognition did not produce any text to straighten',
   'options.straightened': 'Handwriting straightened',
   'options.convertToText': 'Convert to text',
   'options.convertNoSelection': 'Select the elements to convert to text',
-  'options.convertPrompt': 'Text to put in the typed box',
+  'options.convertPrompt':
+    'Recognised text (local, experimental). Edit it and confirm to create the text box:',
   'options.convertEmpty': 'Enter some text to convert the selection',
   'options.converted': 'Handwriting converted to text',
+  'options.recognizing': 'Recognising…',
+  'options.recognitionFailed': 'Recognition failed: try again with clearer handwriting',
   'options.addGeometryAria': 'Add {name}',
   'options.add': 'Add',
   'options.instrumentAdded': '{name} added to the sheet',
@@ -189,6 +195,7 @@ const en: Record<MessageKey, string> = {
   'font.print': 'Print',
   'font.uppercase': 'Uppercase',
   'font.serif': 'High legibility',
+  'font.hand': 'Handwriting',
 
   'textSize.small': 'Small',
   'textSize.medium': 'Medium',

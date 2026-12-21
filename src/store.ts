@@ -18,6 +18,7 @@ import type {
   GeometryInstrument,
   GeometryInstrumentKind,
   PageBackground,
+  TextFont,
   TextObject,
   ToolId,
   WhiteboardDocument,
@@ -304,10 +305,15 @@ export const useWhiteboardStore = defineStore('whiteboard', () => {
     return true;
   }
 
-  function replaceSelectedWithText(text: string): boolean {
+  function replaceSelectedWithText(
+    text: string,
+    options?: { fontFamily?: TextFont; ids?: string[]; color?: string },
+  ): boolean {
     const value = text.trim();
     if (!value) return false;
-    const selected = selectedObjects.value;
+    const selected = options?.ids
+      ? activePage.value.objects.filter((object) => options.ids?.includes(object.id))
+      : selectedObjects.value;
     const bounds = getObjectsBounds(selected);
     if (!bounds) return false;
     pushHistory();
@@ -317,12 +323,12 @@ export const useWhiteboardStore = defineStore('whiteboard', () => {
       x: bounds.x,
       y: bounds.y,
       text: value,
-      color: settings.textColor,
+      color: options?.color ?? settings.textColor,
       fontSize: Math.max(
         settings.textSize,
         Math.min(160, Math.round(bounds.height > 0 ? bounds.height : settings.textSize)),
       ),
-      fontFamily: settings.textFont,
+      fontFamily: options?.fontFamily ?? settings.textFont,
       rotation: 0,
     };
     const ids = new Set(selected.map((item) => item.id));

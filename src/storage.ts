@@ -28,7 +28,7 @@ function isShapeKind(value: unknown): value is ShapeKind {
 }
 
 function isTextFont(value: unknown): value is TextFont {
-  return value === 'print' || value === 'uppercase' || value === 'serif';
+  return value === 'print' || value === 'uppercase' || value === 'serif' || value === 'hand';
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
