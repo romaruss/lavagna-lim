@@ -1,9 +1,9 @@
 {
-  "name": "limly",
+  "name": "linee",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Limly — lightweight interactive whiteboard for classrooms, desktop and web.",
+  "description": "Linee — lightweight interactive whiteboard for classrooms, desktop and web.",
   "scripts": {
     "predev": "node scripts/copy-ort-runtime.mjs",
     "dev": "vite",

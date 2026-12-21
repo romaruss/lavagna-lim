@@ -93,7 +93,7 @@ function renderJsonLd(content) {
   const payload = {
     '@context': 'https://schema.org',
     '@type': 'SoftwareApplication',
-    name: 'Limly',
+    name: 'Linee',
     applicationCategory: 'EducationalApplication',
     operatingSystem: 'Web, Windows, Linux, macOS',
     description: content.meta.description,

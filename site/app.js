@@ -29,7 +29,7 @@ if (toggle && nav) {
   });
 }
 
-const RELEASE_API = 'https://api.github.com/repos/romaruss/limly/releases/latest';
+const RELEASE_API = 'https://api.github.com/repos/romaruss/linee/releases/latest';
 
 const assetMatchers = {
   windows: [/-setup\.exe$/i, /\.msi$/i, /\.exe$/i],

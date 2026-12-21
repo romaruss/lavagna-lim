@@ -1,17 +1,17 @@
-# Limly
+# Linee
 
-[![CI](https://github.com/romaruss/limly/actions/workflows/ci.yml/badge.svg)](https://github.com/romaruss/limly/actions/workflows/ci.yml)
+[![CI](https://github.com/romaruss/linee/actions/workflows/ci.yml/badge.svg)](https://github.com/romaruss/linee/actions/workflows/ci.yml)
 
-**Limly** is a lightweight interactive whiteboard for classrooms, tablets, and desktop computers. One codebase — Vue 3, Vite, Pinia, and Tauri 2 — powers a browser app, a multilingual landing page, and native desktop builds for Windows, Linux, and macOS.
+**Linee** is a lightweight interactive whiteboard for classrooms, tablets, and desktop computers. One codebase — Vue 3, Vite, Pinia, and Tauri 2 — powers a browser app, a multilingual landing page, and native desktop builds for Windows, Linux, and macOS.
 
-- **Web app:** https://romaruss.github.io/limly/
+- **Web app:** https://romaruss.github.io/linee/
 - **Project site:** built from [`site/`](site) and ready for Cloudflare Pages as `/` with the online whiteboard at `/app/` and localized pages at `/en/`, `/fr/`, and `/de/`.
 - **Desktop app:** transparent, always-on-top, click-through window with global shortcuts.
-- **Source:** https://github.com/romaruss/limly
+- **Source:** https://github.com/romaruss/linee
 
 ## Explore Strumenti Didattici
 
-Limly is part of the **Strumenti Didattici** ecosystem: games, worksheets, and classroom tools for primary school. Visit the project website to discover all the activities:
+Linee is part of the **Strumenti Didattici** ecosystem: games, worksheets, and classroom tools for primary school. Visit the project website to discover all the activities:
 
 **https://strumenti-matematica.vercel.app**
 
@@ -36,7 +36,7 @@ Limly is part of the **Strumenti Didattici** ecosystem: games, worksheets, and c
 ## Repository layout
 
 ```text
-limly/
+linee/
 ├─ src/                      shared Vue app (store, rendering, geometry, storage, recognition)
 ├─ public/                   app assets, OCR model, generated ORT runtime
 ├─ site/                     static multilingual landing page source
@@ -53,7 +53,7 @@ limly/
    └─ deploy-site.yml        landing + online app on Cloudflare Pages
 ```
 
-The school website repository can consume the same source as a git submodule at `packages/lavagna`; update the submodule URL to `https://github.com/romaruss/limly.git` after the rename.
+The school website repository can consume the same source as a git submodule at `packages/lavagna`; its submodule URL should point to `https://github.com/romaruss/linee.git`.
 
 ## Development
 
@@ -87,10 +87,10 @@ The Vite dev server listens on all interfaces (`0.0.0.0`) so it can be opened fr
 
 - `/` — Italian landing page
 - `/en/`, `/fr/`, `/de/` — localized landing pages
-- `/app/` — the complete Limly web app, including the OCR model and runtime
+- `/app/` — the complete Linee web app, including the OCR model and runtime
 - `/assets/`, `/styles.css`, `/app.js` — landing page assets
 
-The Cloudflare Pages project is configured in `wrangler.toml` with `pages_build_output_dir = "site-dist"`. The `deploy-site` workflow builds `site-dist/` on every push to `main`, uploads it as an artifact, and deploys it to the `limly` Pages project when these repository secrets are configured:
+The Cloudflare Pages project is configured in `wrangler.toml` with `pages_build_output_dir = "site-dist"`. The `deploy-site` workflow builds `site-dist/` on every push to `main`, uploads it as an artifact, and deploys it to the `linee` Pages project when these repository secrets are configured:
 
 - `CLOUDFLARE_API_TOKEN`
 - `CLOUDFLARE_ACCOUNT_ID`
@@ -99,8 +99,8 @@ Without the secrets the workflow stays green and skips the deploy step. To publi
 
 ```sh
 npm run site:build
-npx wrangler pages project create limly --production-branch=main
-npx wrangler pages deploy site-dist --project-name=limly --branch=main
+npx wrangler pages project create linee --production-branch=main
+npx wrangler pages deploy site-dist --project-name=linee --branch=main
 ```
 
 The landing page links to the latest GitHub Release for desktop downloads and automatically resolves direct installer assets when the release API is available.
@@ -119,7 +119,7 @@ The `release` workflow verifies that the tag matches `package.json` and publishe
 - Windows MSI, setup EXE, and portable executable
 - Linux DEB, RPM, AppImage, and Pacman packages
 - macOS DMG
-- `limly-web-vX.Y.Z.zip` standalone web build
+- `linee-web-vX.Y.Z.zip` standalone web build
 
 Desktop builds are unsigned. On first launch Windows SmartScreen may ask for confirmation; on macOS Gatekeeper may require right-click → Open.
 

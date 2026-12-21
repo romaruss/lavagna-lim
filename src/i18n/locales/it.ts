@@ -1,6 +1,6 @@
 const it = {
-  'app.title': 'Limly',
-  'app.workspaceTitle': 'Limly',
+  'app.title': 'Linee',
+  'app.workspaceTitle': 'Linee',
   'app.loadingHint': 'Scegli un profilo per ritrovare i tuoi salvataggi su questo dispositivo.',
   'app.whiteboard': 'Lavagna',
   'app.dragWindow': 'Trascina per spostare la finestra',

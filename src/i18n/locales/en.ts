@@ -1,8 +1,8 @@
 import type { MessageKey } from './it';
 
 const en: Record<MessageKey, string> = {
-  'app.title': 'Limly',
-  'app.workspaceTitle': 'Limly',
+  'app.title': 'Linee',
+  'app.workspaceTitle': 'Linee',
   'app.loadingHint': 'Choose a profile to find your saves on this device.',
   'app.whiteboard': 'Whiteboard',
   'app.dragWindow': 'Drag to move the window',
