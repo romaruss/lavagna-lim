@@ -128,5 +128,5 @@ pub fn run() {
             quit_app
         ])
         .run(tauri::generate_context!())
-        .expect("errore durante l'avvio di Linee");
+        .expect("errore durante l'avvio di Limee");
 }

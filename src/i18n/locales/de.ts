@@ -1,8 +1,8 @@
 import type { MessageKey } from './it';
 
 const de: Record<MessageKey, string> = {
-  'app.title': 'Linee',
-  'app.workspaceTitle': 'Linee',
+  'app.title': 'Limee',
+  'app.workspaceTitle': 'Limee',
   'app.loadingHint': 'Wähle ein Profil, um deine Speicherungen auf diesem Gerät zu finden.',
   'app.whiteboard': 'Whiteboard',
   'app.dragWindow': 'Zum Verschieben des Fensters ziehen',

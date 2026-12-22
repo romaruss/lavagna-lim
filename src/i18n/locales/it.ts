@@ -1,6 +1,6 @@
 const it = {
-  'app.title': 'Linee',
-  'app.workspaceTitle': 'Linee',
+  'app.title': 'Limee',
+  'app.workspaceTitle': 'Limee',
   'app.loadingHint': 'Scegli un profilo per ritrovare i tuoi salvataggi su questo dispositivo.',
   'app.whiteboard': 'Lavagna',
   'app.dragWindow': 'Trascina per spostare la finestra',

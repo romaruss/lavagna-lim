@@ -39,7 +39,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: linee-site
+          name: limee-site
           path: site-dist
           if-no-files-found: error
 
@@ -49,7 +49,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: linee-site
+          name: limee-site
           path: site-dist
 
       - name: Check Cloudflare credentials
@@ -73,7 +73,7 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           packageManager: npm
-          command: pages project create linee --production-branch=main
+          command: pages project create limee --production-branch=main
 
       - name: Deploy to Cloudflare Pages
         if: steps.cloudflare.outputs.enabled == 'true'
@@ -82,4 +82,4 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           packageManager: npm
-          command: pages deploy site-dist --project-name=linee --branch=main
+          command: pages deploy site-dist --project-name=limee --branch=main

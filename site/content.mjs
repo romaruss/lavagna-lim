@@ -8,17 +8,17 @@ export const LOCALES = [
 ];
 
 export const SITE = {
-  github: 'https://github.com/romaruss/linee',
-  releases: 'https://github.com/romaruss/linee/releases/latest',
+  github: 'https://github.com/romaruss/limee',
+  releases: 'https://github.com/romaruss/limee/releases/latest',
   sponsor: 'https://strumenti-matematica.vercel.app',
 };
 
 export const CONTENT = {
   it: {
     meta: {
-      title: 'Linee — Lavagna interattiva leggera per scuola e lavoro',
+      title: 'Limee — Lavagna interattiva leggera per scuola e lavoro',
       description:
-        'Linee: la lavagna interattiva per LIM, tablet e PC. Usala online nel browser o scarica l’app desktop per Windows, Linux e macOS.',
+        'Limee: la lavagna interattiva per LIM, tablet e PC. Usala online nel browser o scarica l’app desktop per Windows, Linux e macOS.',
     },
     nav: {
       features: 'Funzioni',
@@ -27,7 +27,7 @@ export const CONTENT = {
       about: 'Progetto',
       menu: 'Apri il menu',
       language: 'Seleziona lingua',
-      home: 'Linee, torna all’inizio',
+      home: 'Limee, torna all’inizio',
       skip: 'Vai al contenuto',
       primary: 'Navigazione principale',
     },
@@ -35,7 +35,7 @@ export const CONTENT = {
       eyebrow: 'Lavagna interattiva per LIM, tablet e PC',
       title: 'Disegna, spiega,',
       titleAccent: 'lascia il segno.',
-      text: 'Con Linee, qualsiasi schermo diventa una lavagna completa: penna, forme, strumenti geometrici, pagine infinite e funzioni di classe. Veloce, leggera e senza account.',
+      text: 'Con Limee, qualsiasi schermo diventa una lavagna completa: penna, forme, strumenti geometrici, pagine infinite e funzioni di classe. Veloce, leggera e senza account.',
       primary: 'Apri la lavagna online',
       secondary: 'Scarica l’app desktop',
       badges: ['Nessun account', 'Salvataggi locali', 'Funziona offline', 'Interfaccia in 4 lingue'],
@@ -81,18 +81,18 @@ export const CONTENT = {
     online: {
       eyebrow: 'Provala subito',
       title: 'La lavagna è già pronta nel browser',
-      text: 'Apri Linee online senza installare nulla. Il modello di riconoscimento e i salvataggi restano sul tuo dispositivo: nessun file viene caricato.',
-      cta: 'Apri Linee online',
+      text: 'Apri Limee online senza installare nulla. Il modello di riconoscimento e i salvataggi restano sul tuo dispositivo: nessun file viene caricato.',
+      cta: 'Apri Limee online',
       note: 'Funziona su desktop, tablet e LIM. Per la modalità trasparente e l’uso completamente offline scegli l’app desktop.',
-      previewLabel: 'Anteprima della lavagna Linee',
+      previewLabel: 'Anteprima della lavagna Limee',
     },
     download: {
-      eyebrow: 'Installa Linee',
+      eyebrow: 'Installa Limee',
       title: 'Scegli la tua piattaforma',
       text: 'Le versioni desktop sono disponibili per Windows, Linux e macOS. Gli installer sono pubblicati su GitHub Releases.',
       web: {
         title: 'Web',
-        text: 'Nessuna installazione: usa Linee direttamente nel browser.',
+        text: 'Nessuna installazione: usa Limee direttamente nel browser.',
         cta: 'Apri online',
         meta: 'Sempre aggiornata',
       },
@@ -122,7 +122,7 @@ export const CONTENT = {
     about: {
       eyebrow: 'Il progetto',
       title: 'Una lavagna aperta, leggera e fatta per la scuola',
-      text: 'Linee nasce dall’esperienza di Strumenti Didattici e dalla voglia di offrire una lavagna moderna che funzioni davvero ovunque: su un LIM, su un tablet o sul computer di casa. Il codice è pubblico su GitHub e l’elaborazione resta locale.',
+      text: 'Limee nasce dall’esperienza di Strumenti Didattici e dalla voglia di offrire una lavagna moderna che funzioni davvero ovunque: su un LIM, su un tablet o sul computer di casa. Il codice è pubblico su GitHub e l’elaborazione resta locale.',
       techTitle: 'Sotto il cofano',
       techText: 'Vue 3, Vite, Tauri 2 e ONNX Runtime Web. Un unico codice per web e desktop, con modello di riconoscimento incluso.',
       sponsorEyebrow: 'Ecosistema',
@@ -132,7 +132,7 @@ export const CONTENT = {
       sponsorNote: 'Il sito del progetto',
     },
     footer: {
-      tagline: 'Linee — la lavagna interattiva leggera per scuola e lavoro.',
+      tagline: 'Limee — la lavagna interattiva leggera per scuola e lavoro.',
       madeBy: 'Realizzato da Romaruss',
       links: 'Link',
       github: 'GitHub',
@@ -142,9 +142,9 @@ export const CONTENT = {
   },
   en: {
     meta: {
-      title: 'Linee — Lightweight interactive whiteboard for classrooms and work',
+      title: 'Limee — Lightweight interactive whiteboard for classrooms and work',
       description:
-        'Linee is an interactive whiteboard for classrooms, tablets and desktops. Use it online in your browser or download the desktop app for Windows, Linux and macOS.',
+        'Limee is an interactive whiteboard for classrooms, tablets and desktops. Use it online in your browser or download the desktop app for Windows, Linux and macOS.',
     },
     nav: {
       features: 'Features',
@@ -153,7 +153,7 @@ export const CONTENT = {
       about: 'About',
       menu: 'Open menu',
       language: 'Select language',
-      home: 'Linee, back to home',
+      home: 'Limee, back to home',
       skip: 'Skip to content',
       primary: 'Main navigation',
     },
@@ -161,7 +161,7 @@ export const CONTENT = {
       eyebrow: 'Interactive whiteboard for classrooms, tablets and desktop',
       title: 'Draw, explain,',
       titleAccent: 'leave your mark.',
-      text: 'Linee turns any screen into a complete whiteboard: pen, shapes, geometry tools, infinite pages and classroom utilities. Fast, lightweight and account-free.',
+      text: 'Limee turns any screen into a complete whiteboard: pen, shapes, geometry tools, infinite pages and classroom utilities. Fast, lightweight and account-free.',
       primary: 'Open the whiteboard online',
       secondary: 'Download desktop app',
       badges: ['No account', 'Local saves', 'Works offline', '4 languages'],
@@ -207,18 +207,18 @@ export const CONTENT = {
     online: {
       eyebrow: 'Try it now',
       title: 'The whiteboard is ready in your browser',
-      text: 'Open Linee online without installing anything. The recognition model and your saves stay on your device: no files are uploaded.',
-      cta: 'Open Linee online',
+      text: 'Open Limee online without installing anything. The recognition model and your saves stay on your device: no files are uploaded.',
+      cta: 'Open Limee online',
       note: 'Works on desktop, tablet and interactive displays. For transparent mode and fully offline use, choose the desktop app.',
-      previewLabel: 'Linee whiteboard preview',
+      previewLabel: 'Limee whiteboard preview',
     },
     download: {
-      eyebrow: 'Install Linee',
+      eyebrow: 'Install Limee',
       title: 'Choose your platform',
       text: 'Desktop builds are available for Windows, Linux and macOS. Installers are published on GitHub Releases.',
       web: {
         title: 'Web',
-        text: 'Nothing to install: use Linee directly in your browser.',
+        text: 'Nothing to install: use Limee directly in your browser.',
         cta: 'Open online',
         meta: 'Always up to date',
       },
@@ -248,7 +248,7 @@ export const CONTENT = {
     about: {
       eyebrow: 'The project',
       title: 'A lightweight, open whiteboard made for classrooms',
-      text: 'Linee grows out of the Strumenti Didattici experience and the wish to offer a modern whiteboard that truly works everywhere: on an interactive display, a tablet or a home computer. The code is public on GitHub and all processing stays local.',
+      text: 'Limee grows out of the Strumenti Didattici experience and the wish to offer a modern whiteboard that truly works everywhere: on an interactive display, a tablet or a home computer. The code is public on GitHub and all processing stays local.',
       techTitle: 'Under the hood',
       techText: 'Vue 3, Vite, Tauri 2 and ONNX Runtime Web. One codebase for web and desktop, with the recognition model included.',
       sponsorEyebrow: 'Ecosystem',
@@ -258,7 +258,7 @@ export const CONTENT = {
       sponsorNote: 'The project website',
     },
     footer: {
-      tagline: 'Linee — the lightweight interactive whiteboard for classrooms and work.',
+      tagline: 'Limee — the lightweight interactive whiteboard for classrooms and work.',
       madeBy: 'Made by Romaruss',
       links: 'Links',
       github: 'GitHub',
@@ -268,9 +268,9 @@ export const CONTENT = {
   },
   fr: {
     meta: {
-      title: 'Linee — Tableau blanc interactif léger pour la classe et le travail',
+      title: 'Limee — Tableau blanc interactif léger pour la classe et le travail',
       description:
-        'Linee est un tableau blanc interactif pour TBI, tablettes et ordinateurs. Utilisez-le en ligne dans votre navigateur ou téléchargez l’application de bureau pour Windows, Linux et macOS.',
+        'Limee est un tableau blanc interactif pour TBI, tablettes et ordinateurs. Utilisez-le en ligne dans votre navigateur ou téléchargez l’application de bureau pour Windows, Linux et macOS.',
     },
     nav: {
       features: 'Fonctions',
@@ -279,7 +279,7 @@ export const CONTENT = {
       about: 'Projet',
       menu: 'Ouvrir le menu',
       language: 'Choisir la langue',
-      home: 'Linee, retour à l’accueil',
+      home: 'Limee, retour à l’accueil',
       skip: 'Aller au contenu',
       primary: 'Navigation principale',
     },
@@ -287,7 +287,7 @@ export const CONTENT = {
       eyebrow: 'Tableau blanc interactif pour TBI, tablettes et ordinateurs',
       title: 'Dessinez, expliquez,',
       titleAccent: 'laissez votre trace.',
-      text: 'Linee transforme n’importe quel écran en tableau blanc complet : stylo, formes, outils de géométrie, pages infinies et fonctions de classe. Rapide, léger et sans compte.',
+      text: 'Limee transforme n’importe quel écran en tableau blanc complet : stylo, formes, outils de géométrie, pages infinies et fonctions de classe. Rapide, léger et sans compte.',
       primary: 'Ouvrir le tableau blanc en ligne',
       secondary: 'Télécharger l’application',
       badges: ['Sans compte', 'Sauvegardes locales', 'Fonctionne hors ligne', 'Interface en 4 langues'],
@@ -333,18 +333,18 @@ export const CONTENT = {
     online: {
       eyebrow: 'Essayez maintenant',
       title: 'Le tableau blanc est prêt dans votre navigateur',
-      text: 'Ouvrez Linee en ligne sans rien installer. Le modèle de reconnaissance et vos sauvegardes restent sur votre appareil : aucun fichier n’est envoyé.',
-      cta: 'Ouvrir Linee en ligne',
+      text: 'Ouvrez Limee en ligne sans rien installer. Le modèle de reconnaissance et vos sauvegardes restent sur votre appareil : aucun fichier n’est envoyé.',
+      cta: 'Ouvrir Limee en ligne',
       note: 'Fonctionne sur ordinateur, tablette et TBI. Pour le mode transparent et l’utilisation entièrement hors ligne, choisissez l’application de bureau.',
-      previewLabel: 'Aperçu du tableau blanc Linee',
+      previewLabel: 'Aperçu du tableau blanc Limee',
     },
     download: {
-      eyebrow: 'Installer Linee',
+      eyebrow: 'Installer Limee',
       title: 'Choisissez votre plateforme',
       text: 'Les versions de bureau sont disponibles pour Windows, Linux et macOS. Les installateurs sont publiés sur GitHub Releases.',
       web: {
         title: 'Web',
-        text: 'Aucune installation : utilisez Linee directement dans votre navigateur.',
+        text: 'Aucune installation : utilisez Limee directement dans votre navigateur.',
         cta: 'Ouvrir en ligne',
         meta: 'Toujours à jour',
       },
@@ -374,7 +374,7 @@ export const CONTENT = {
     about: {
       eyebrow: 'Le projet',
       title: 'Un tableau blanc léger et ouvert, pensé pour la classe',
-      text: 'Linee est né de l’expérience de Strumenti Didattici et de l’envie d’offrir un tableau blanc moderne qui fonctionne vraiment partout : sur un TBI, une tablette ou un ordinateur à la maison. Le code est public sur GitHub et le traitement reste local.',
+      text: 'Limee est né de l’expérience de Strumenti Didattici et de l’envie d’offrir un tableau blanc moderne qui fonctionne vraiment partout : sur un TBI, une tablette ou un ordinateur à la maison. Le code est public sur GitHub et le traitement reste local.',
       techTitle: 'Sous le capot',
       techText: 'Vue 3, Vite, Tauri 2 et ONNX Runtime Web. Un seul code pour le web et le bureau, avec le modèle de reconnaissance inclus.',
       sponsorEyebrow: 'Écosystème',
@@ -384,7 +384,7 @@ export const CONTENT = {
       sponsorNote: 'Le site du projet',
     },
     footer: {
-      tagline: 'Linee — le tableau blanc interactif léger pour la classe et le travail.',
+      tagline: 'Limee — le tableau blanc interactif léger pour la classe et le travail.',
       madeBy: 'Réalisé par Romaruss',
       links: 'Liens',
       github: 'GitHub',
@@ -394,9 +394,9 @@ export const CONTENT = {
   },
   de: {
     meta: {
-      title: 'Linee — Leichtes interaktives Whiteboard für Unterricht und Arbeit',
+      title: 'Limee — Leichtes interaktives Whiteboard für Unterricht und Arbeit',
       description:
-        'Linee ist ein interaktives Whiteboard für Unterricht, Tablets und Computer. Nutze es online im Browser oder lade die Desktop-App für Windows, Linux und macOS herunter.',
+        'Limee ist ein interaktives Whiteboard für Unterricht, Tablets und Computer. Nutze es online im Browser oder lade die Desktop-App für Windows, Linux und macOS herunter.',
     },
     nav: {
       features: 'Funktionen',
@@ -405,7 +405,7 @@ export const CONTENT = {
       about: 'Projekt',
       menu: 'Menü öffnen',
       language: 'Sprache auswählen',
-      home: 'Linee, zurück zur Startseite',
+      home: 'Limee, zurück zur Startseite',
       skip: 'Zum Inhalt springen',
       primary: 'Hauptnavigation',
     },
@@ -413,7 +413,7 @@ export const CONTENT = {
       eyebrow: 'Interaktives Whiteboard für Unterricht, Tablets und PC',
       title: 'Zeichne, erkläre,',
       titleAccent: 'hinterlasse Spuren.',
-      text: 'Linee verwandelt jeden Bildschirm in ein vollständiges Whiteboard: Stift, Formen, Geometriewerkzeuge, unendliche Seiten und Classroom-Funktionen. Schnell, leicht und ohne Konto.',
+      text: 'Limee verwandelt jeden Bildschirm in ein vollständiges Whiteboard: Stift, Formen, Geometriewerkzeuge, unendliche Seiten und Classroom-Funktionen. Schnell, leicht und ohne Konto.',
       primary: 'Whiteboard online öffnen',
       secondary: 'Desktop-App herunterladen',
       badges: ['Kein Konto', 'Lokale Speicherung', 'Offline nutzbar', '4 Sprachen'],
@@ -459,18 +459,18 @@ export const CONTENT = {
     online: {
       eyebrow: 'Jetzt ausprobieren',
       title: 'Das Whiteboard ist direkt im Browser bereit',
-      text: 'Öffne Linee online, ohne etwas zu installieren. Erkennungsmodell und Speicherungen bleiben auf deinem Gerät: Es werden keine Dateien hochgeladen.',
-      cta: 'Linee online öffnen',
+      text: 'Öffne Limee online, ohne etwas zu installieren. Erkennungsmodell und Speicherungen bleiben auf deinem Gerät: Es werden keine Dateien hochgeladen.',
+      cta: 'Limee online öffnen',
       note: 'Funktioniert auf Desktop, Tablet und interaktiven Displays. Für den transparenten Modus und vollständige Offline-Nutzung wähle die Desktop-App.',
-      previewLabel: 'Vorschau des Linee-Whiteboards',
+      previewLabel: 'Vorschau des Limee-Whiteboards',
     },
     download: {
-      eyebrow: 'Linee installieren',
+      eyebrow: 'Limee installieren',
       title: 'Wähle deine Plattform',
       text: 'Desktop-Versionen sind für Windows, Linux und macOS verfügbar. Die Installer werden auf GitHub Releases veröffentlicht.',
       web: {
         title: 'Web',
-        text: 'Keine Installation: Nutze Linee direkt im Browser.',
+        text: 'Keine Installation: Nutze Limee direkt im Browser.',
         cta: 'Online öffnen',
         meta: 'Immer aktuell',
       },
@@ -500,7 +500,7 @@ export const CONTENT = {
     about: {
       eyebrow: 'Das Projekt',
       title: 'Ein leichtes, offenes Whiteboard für den Unterricht',
-      text: 'Linee entstand aus der Erfahrung von Strumenti Didattici und dem Wunsch nach einem modernen Whiteboard, das wirklich überall funktioniert: am interaktiven Display, auf dem Tablet oder am Computer zu Hause. Der Code ist auf GitHub öffentlich und die Verarbeitung bleibt lokal.',
+      text: 'Limee entstand aus der Erfahrung von Strumenti Didattici und dem Wunsch nach einem modernen Whiteboard, das wirklich überall funktioniert: am interaktiven Display, auf dem Tablet oder am Computer zu Hause. Der Code ist auf GitHub öffentlich und die Verarbeitung bleibt lokal.',
       techTitle: 'Unter der Haube',
       techText: 'Vue 3, Vite, Tauri 2 und ONNX Runtime Web. Eine Codebasis für Web und Desktop, inklusive Erkennungsmodell.',
       sponsorEyebrow: 'Ökosystem',
@@ -510,7 +510,7 @@ export const CONTENT = {
       sponsorNote: 'Die Projektwebsite',
     },
     footer: {
-      tagline: 'Linee — das leichte interaktive Whiteboard für Unterricht und Arbeit.',
+      tagline: 'Limee — das leichte interaktive Whiteboard für Unterricht und Arbeit.',
       madeBy: 'Entwickelt von Romaruss',
       links: 'Links',
       github: 'GitHub',
