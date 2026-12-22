@@ -50,6 +50,8 @@ const props = withDefaults(
     laneLabelKey?: 'dual.user1' | 'dual.user2';
     transparent?: boolean;
     desktop?: boolean;
+    clickThrough?: boolean;
+    alwaysOnTop?: boolean;
   }>(),
   {
     mode: 'sidecar',
@@ -57,6 +59,8 @@ const props = withDefaults(
     laneLabel: '',
     transparent: false,
     desktop: false,
+    clickThrough: false,
+    alwaysOnTop: true,
   },
 );
 
@@ -66,6 +70,10 @@ const emit = defineEmits<{
   (e: 'toggle-pip'): void;
   (e: 'toggle-fullscreen'): void;
   (e: 'toggle-transparent'): void;
+  (e: 'toggle-click-through'): void;
+  (e: 'toggle-always-on-top'): void;
+  (e: 'minimize-window'): void;
+  (e: 'close-app'): void;
 }>();
 
 const store = useWhiteboardStore();
@@ -84,6 +92,7 @@ const saves = ref<WhiteboardSaveSummary[]>([]);
 const profilePickerOpen = ref(false);
 const libraryOpen = ref(false);
 const busy = ref(false);
+const topBarCollapsed = ref(false);
 const sessionDayKey = ref(localDayKey());
 
 let saveInterval: number | undefined;
@@ -946,11 +955,101 @@ onBeforeUnmount(() => {
           >
             +
           </button>
+          <template v-if="props.desktop">
+            <span class="mx-0.5 h-8 w-px bg-slate-200" aria-hidden="true" />
+            <button
+              type="button"
+              class="flex h-11 w-10 items-center justify-center rounded-xl transition"
+              :class="
+                props.alwaysOnTop
+                  ? 'bg-brand-50 text-brand-700'
+                  : 'text-slate-600 hover:bg-brand-50'
+              "
+              :aria-pressed="props.alwaysOnTop"
+              :aria-label="t('app.alwaysOnTop')"
+              :title="t('app.alwaysOnTopTitle')"
+              @click="emit('toggle-always-on-top')"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                class="h-5 w-5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M12 17v5" />
+                <path d="M9 10.8V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v6.8l2.6 2.6a1 1 0 0 1 .4.8V16H6v-1.8a1 1 0 0 1 .4-.8z" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              class="flex h-11 w-10 items-center justify-center rounded-xl text-slate-600 transition hover:bg-brand-50"
+              :aria-label="t('app.minimize')"
+              :title="t('app.minimizeTitle')"
+              @click="emit('minimize-window')"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                class="h-5 w-5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.4"
+                stroke-linecap="round"
+                aria-hidden="true"
+              >
+                <path d="M5 12h14" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              class="flex h-11 w-10 items-center justify-center rounded-xl text-slate-600 transition hover:bg-red-50 hover:text-red-600"
+              :aria-label="t('app.close')"
+              :title="t('app.closeTitle')"
+              @click="emit('close-app')"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                class="h-5 w-5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.4"
+                stroke-linecap="round"
+                aria-hidden="true"
+              >
+                <path d="M6 6l12 12M18 6 6 18" />
+              </svg>
+            </button>
+          </template>
         </div>
 
         <div
           class="pointer-events-auto flex items-center gap-0.5 rounded-2xl border border-white/80 bg-white/95 p-1.5 shadow-lg backdrop-blur"
         >
+          <button
+            type="button"
+            class="flex h-11 w-9 items-center justify-center rounded-xl text-slate-500 transition hover:bg-brand-50 hover:text-brand-700"
+            :aria-label="t(topBarCollapsed ? 'workspace.expandTopBar' : 'workspace.collapseTopBar')"
+            :title="t(topBarCollapsed ? 'workspace.expandTopBar' : 'workspace.collapseTopBar')"
+            :aria-expanded="!topBarCollapsed"
+            @click="topBarCollapsed = !topBarCollapsed"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              class="h-4 w-4 transition"
+              :class="topBarCollapsed ? '' : 'rotate-180'"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="m15 18-6-6 6-6" />
+            </svg>
+          </button>
           <button
             type="button"
             class="flex h-11 w-10 items-center justify-center rounded-xl text-slate-600 transition hover:bg-brand-50 disabled:opacity-30"
@@ -995,6 +1094,7 @@ onBeforeUnmount(() => {
               <path d="M20 9H10a6 6 0 0 0 0 12h3" />
             </svg>
           </button>
+          <template v-if="!topBarCollapsed">
           <template v-if="isPersistent">
             <span class="mx-0.5 h-8 w-px bg-slate-200" aria-hidden="true" />
             <button
@@ -1088,13 +1188,17 @@ onBeforeUnmount(() => {
               </svg>
             </button>
           </template>
+          </template>
         </div>
       </header>
 
       <WhiteboardToolbar
         :persistent="isPersistent"
         :transparent="props.transparent"
+        :desktop="props.desktop"
+        :click-through="props.clickThrough"
         @toggle-transparent="emit('toggle-transparent')"
+        @toggle-click-through="emit('toggle-click-through')"
         @open-class-tool="classTool = $event"
         @open-library="openLibrary"
         @document-imported="onDocumentImported"

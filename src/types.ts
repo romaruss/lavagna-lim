@@ -69,6 +69,9 @@ export interface ImageObject {
 export type BoardObject = StrokeObject | ShapeObject | TextObject | ImageObject;
 
 export type GeometryInstrumentKind = 'ruler' | 'setsquare' | 'protractor' | 'compass';
+export type ProtractorMode = 'half' | 'full';
+export type SetsquareAngle = '30' | '45';
+export type RulerUnit = 'cm' | 'inch';
 
 export interface GeometryInstrument {
   id: string;
@@ -78,6 +81,9 @@ export interface GeometryInstrument {
   rotation: number;
   scale: number;
   opening: number;
+  protractorMode: ProtractorMode;
+  setsquareAngle: SetsquareAngle;
+  rulerUnit: RulerUnit;
 }
 
 export interface WhiteboardPage {

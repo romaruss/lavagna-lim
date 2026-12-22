@@ -6,6 +6,9 @@ import type {
   GeometryInstrumentKind,
   PageBackground,
   PatternKind,
+  ProtractorMode,
+  RulerUnit,
+  SetsquareAngle,
   ShapeKind,
   TextFont,
   WhiteboardDocument,
@@ -151,6 +154,9 @@ function normalizeInstrument(raw: unknown): GeometryInstrument | null {
   ) {
     return null;
   }
+  const protractorMode: ProtractorMode = raw.protractorMode === 'full' ? 'full' : 'half';
+  const setsquareAngle: SetsquareAngle = raw.setsquareAngle === '30' ? '30' : '45';
+  const rulerUnit: RulerUnit = raw.rulerUnit === 'inch' ? 'inch' : 'cm';
   return {
     id: raw.id,
     kind: kind as GeometryInstrumentKind,
@@ -159,6 +165,9 @@ function normalizeInstrument(raw: unknown): GeometryInstrument | null {
     rotation: finiteNumber(raw.rotation, 0),
     scale: Math.max(0.35, Math.min(3, finiteNumber(raw.scale, 1))),
     opening: Math.max(24, Math.min(620, finiteNumber(raw.opening, kind === 'compass' ? 190 : 0))),
+    protractorMode,
+    setsquareAngle,
+    rulerUnit,
   };
 }
 

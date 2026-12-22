@@ -50,6 +50,25 @@ export async function getClickThrough(): Promise<boolean> {
   return value === true;
 }
 
+export async function setClickThroughSuspended(suspended: boolean): Promise<void> {
+  await call('set_click_through_suspended', { suspended });
+}
+
+export interface DesktopPoint {
+  x: number;
+  y: number;
+}
+
+export async function getCursorPosition(): Promise<DesktopPoint | null> {
+  const point = await call<DesktopPoint>('get_cursor_position');
+  if (!point || !Number.isFinite(point.x) || !Number.isFinite(point.y)) return null;
+  return point;
+}
+
+export async function startDraggingWindow(): Promise<void> {
+  await call('start_dragging');
+}
+
 export async function setAlwaysOnTop(enabled: boolean): Promise<void> {
   await call('set_always_on_top', { enabled });
 }

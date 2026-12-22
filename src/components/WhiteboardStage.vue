@@ -18,8 +18,10 @@ import {
   findTopObjectAt,
   getObjectBounds,
   getPageContentBounds,
+  getProtractorGeometry,
   normalizeBounds,
   projectPointOnInstrumentEdge,
+  projectPointOnProtractorArc,
   rotateObject,
   scaleObject,
   screenToWorld,
@@ -72,6 +74,7 @@ interface DrawInteraction {
   startPoint: Point;
   lastPoint: Point;
   snapInstrument: GeometryInstrument | null;
+  protractorArc: boolean;
 }
 
 interface EraseInteraction {
@@ -147,6 +150,36 @@ interface InstrumentTransformInteraction {
   startInstrument: GeometryInstrument;
 }
 
+interface CompassDrawInteraction {
+  kind: 'compass-draw';
+  pointerId: number;
+  instrumentId: string;
+  pivot: Point;
+  radius: number;
+  startRotation: number;
+  startArcAngle: number;
+  lastPointerAngle: number;
+  sweep: number;
+  drawnSweep: number;
+}
+
+interface CompassArmInteraction {
+  kind: 'compass-arm';
+  pointerId: number;
+  instrumentId: string;
+  startInstrument: GeometryInstrument;
+  pivot: Point;
+  radius: number;
+  startArcAngle: number;
+  startArcPoint: Point;
+  lastPointerAngle: number;
+  sweep: number;
+  drawnSweep: number;
+  mode: 'undecided' | 'opening' | 'draw';
+}
+
+type CompassInteraction = CompassDrawInteraction | CompassArmInteraction;
+
 type Interaction =
   | PinchInteraction
   | DrawInteraction
@@ -158,7 +191,9 @@ type Interaction =
   | ScaleInteraction
   | RotateInteraction
   | InstrumentMoveInteraction
-  | InstrumentTransformInteraction;
+  | InstrumentTransformInteraction
+  | CompassDrawInteraction
+  | CompassArmInteraction;
 
 interface TextEditing {
   id: string | null;
@@ -398,7 +433,9 @@ function draw(): void {
     hoverInstrument.value?.id ??
     (interaction?.kind === 'instrument-move' || interaction?.kind === 'instrument-transform'
       ? interaction.instrumentId
-      : null);
+      : null) ??
+    store.selectedInstrument?.id ??
+    null;
   drawGeometryInstruments(ctx, store.instruments, options, handlesInstrumentId);
 
   ctx.save();
@@ -615,11 +652,96 @@ function makeDraftShape(start: Point, current: Point, kind: ShapeKind, shiftKey:
   };
 }
 
+function normalizeAngleDelta(angle: number): number {
+  let next = angle;
+  while (next > Math.PI) next -= Math.PI * 2;
+  while (next < -Math.PI) next += Math.PI * 2;
+  return next;
+}
+
+function isNearProtractorArc(instrument: GeometryInstrument, point: Point): boolean {
+  const geometry = getProtractorGeometry(instrument);
+  const offset = distance(point, { x: instrument.x, y: instrument.y });
+  return Math.abs(offset - geometry.radius) <= 22 / Math.max(0.2, viewport.scale);
+}
+
+function compassArcPoint(interaction: CompassInteraction, angle: number): Point {
+  return {
+    x: interaction.pivot.x + Math.cos(angle) * interaction.radius,
+    y: interaction.pivot.y + Math.sin(angle) * interaction.radius,
+  };
+}
+
+function ensureCompassDraft(interaction: CompassInteraction): void {
+  if (draftStroke) return;
+  draftStroke = {
+    id: 'draft-stroke',
+    type: 'stroke',
+    tool: 'pen',
+    points: [compassArcPoint(interaction, interaction.startArcAngle)],
+    color: store.settings.penColor,
+    width: store.settings.penWidth,
+    opacity: 1,
+  };
+}
+
+function appendCompassArc(interaction: CompassInteraction, targetSweep: number): void {
+  ensureCompassDraft(interaction);
+  if (!draftStroke) return;
+  const delta = targetSweep - interaction.drawnSweep;
+  if (Math.abs(delta) < 0.002) return;
+  const points = [...draftStroke.points];
+  const steps = Math.max(1, Math.ceil(Math.abs(delta) / 0.03));
+  const threshold = 0.7 / Math.max(0.2, viewport.scale);
+  for (let index = 1; index <= steps; index += 1) {
+    const sweep = interaction.drawnSweep + (delta * index) / steps;
+    const point = compassArcPoint(interaction, interaction.startArcAngle + sweep);
+    const last = points[points.length - 1];
+    if (!last || distance(last, point) >= threshold) points.push(point);
+  }
+  interaction.drawnSweep = targetSweep;
+  draftStroke = { ...draftStroke, points };
+}
+
+function appendProtractorArc(
+  instrument: GeometryInstrument,
+  from: Point,
+  to: Point,
+): void {
+  if (!draftStroke) return;
+  const geometry = getProtractorGeometry(instrument);
+  const center = { x: instrument.x, y: instrument.y };
+  const fromAngle = Math.atan2(from.y - center.y, from.x - center.x);
+  const toAngle = Math.atan2(to.y - center.y, to.x - center.x);
+  const delta = normalizeAngleDelta(toAngle - fromAngle);
+  if (Math.abs(delta) < 0.002) return;
+  const steps = Math.max(1, Math.ceil(Math.abs(delta) / 0.03));
+  const threshold = 0.7 / Math.max(0.2, viewport.scale);
+  const points = [...draftStroke.points];
+  for (let index = 1; index <= steps; index += 1) {
+    const angle = fromAngle + (delta * index) / steps;
+    const point = {
+      x: center.x + Math.cos(angle) * geometry.radius,
+      y: center.y + Math.sin(angle) * geometry.radius,
+    };
+    const last = points[points.length - 1];
+    if (!last || distance(last, point) >= threshold) points.push(point);
+  }
+  const last = points[points.length - 1];
+  if (!last || distance(last, to) > 0.01) points.push(to);
+  draftStroke = { ...draftStroke, points };
+}
+
 function startDraw(world: Point, pointerId: number): void {
   const tool = store.activeTool === 'highlighter' ? 'highlighter' : 'pen';
   const snapped = findSnapInstrument(store.instruments, world, 34 / viewport.scale);
   const snapInstrument = snapped?.instrument ?? null;
   const point = snapped?.point ?? world;
+  const protractorArc = Boolean(
+    snapped &&
+      snapped.instrument.kind === 'protractor' &&
+      isNearProtractorArc(snapped.instrument, snapped.point),
+  );
   const width =
     tool === 'highlighter'
       ? store.settings.highlighterWidth
@@ -643,6 +765,7 @@ function startDraw(world: Point, pointerId: number): void {
     startPoint: point,
     lastPoint: point,
     snapInstrument,
+    protractorArc,
   };
   requestRender();
 }
@@ -785,6 +908,63 @@ function onPointerDown(event: PointerEvent): void {
         requestRender();
         return;
       } else if (part === 'rotate' || part === 'scale' || part === 'opening') {
+        store.selectInstrument(instrument.id);
+        if (
+          instrument.kind === 'compass' &&
+          store.activeTool === 'compass' &&
+          (part === 'rotate' || part === 'scale' || part === 'opening')
+        ) {
+          const source = { ...instrument };
+          const pivot = { x: source.x, y: source.y };
+          const radius = Math.max(24, source.opening);
+          const startArcPoint = {
+            x: pivot.x + Math.cos(source.rotation) * radius,
+            y: pivot.y + Math.sin(source.rotation) * radius,
+          };
+          const pointerAngle = Math.atan2(world.y - pivot.y, world.x - pivot.x);
+          store.pushHistory();
+          if (part === 'rotate') {
+            interaction = {
+              kind: 'compass-draw',
+              pointerId: event.pointerId,
+              instrumentId: source.id,
+              pivot,
+              radius,
+              startRotation: source.rotation,
+              startArcAngle: source.rotation,
+              lastPointerAngle: pointerAngle,
+              sweep: 0,
+              drawnSweep: 0,
+            };
+            draftStroke = {
+              id: 'draft-stroke',
+              type: 'stroke',
+              tool: 'pen',
+              points: [startArcPoint],
+              color: store.settings.penColor,
+              width: store.settings.penWidth,
+              opacity: 1,
+            };
+          } else {
+            interaction = {
+              kind: 'compass-arm',
+              pointerId: event.pointerId,
+              instrumentId: source.id,
+              startInstrument: source,
+              pivot,
+              radius,
+              startArcAngle: source.rotation,
+              startArcPoint,
+              lastPointerAngle: pointerAngle,
+              sweep: 0,
+              drawnSweep: 0,
+              mode: 'undecided',
+            };
+          }
+          hoverInstrument.value = { id: instrument.id, part };
+          requestRender();
+          return;
+        }
         store.pushHistory();
         interaction = {
           kind: 'instrument-transform',
@@ -801,6 +981,7 @@ function onPointerDown(event: PointerEvent): void {
         const canMoveInstrument =
           isGeometryTool || store.activeTool === 'select' || store.activeTool === 'hand';
         if (canMoveInstrument) {
+          store.selectInstrument(instrument.id);
           store.pushHistory();
           interaction = {
             kind: 'instrument-move',
@@ -1108,21 +1289,35 @@ function onPointerMove(event: PointerEvent): void {
     case 'draw': {
       if (!draftStroke) return;
       if (interaction.snapInstrument) {
-        const projected = projectPointOnInstrumentEdge(interaction.snapInstrument, world);
-        if (projected) {
-          if (interaction.snapInstrument.kind === 'compass') {
-            const last = draftStroke.points[draftStroke.points.length - 1];
-            if (distance(last, projected.point) >= 1 / Math.max(0.5, viewport.scale)) {
+        if (
+          interaction.protractorArc &&
+          interaction.snapInstrument.kind === 'protractor'
+        ) {
+          const projected = projectPointOnProtractorArc(
+            interaction.snapInstrument,
+            world,
+          );
+          const last = draftStroke.points[draftStroke.points.length - 1];
+          if (distance(last, projected.point) >= 1 / Math.max(0.5, viewport.scale)) {
+            appendProtractorArc(interaction.snapInstrument, last, projected.point);
+          }
+        } else {
+          const projected = projectPointOnInstrumentEdge(interaction.snapInstrument, world);
+          if (projected) {
+            if (interaction.snapInstrument.kind === 'compass') {
+              const last = draftStroke.points[draftStroke.points.length - 1];
+              if (distance(last, projected.point) >= 1 / Math.max(0.5, viewport.scale)) {
+                draftStroke = {
+                  ...draftStroke,
+                  points: [...draftStroke.points, projected.point],
+                };
+              }
+            } else {
               draftStroke = {
                 ...draftStroke,
-                points: [...draftStroke.points, projected.point],
+                points: [interaction.startPoint, projected.point],
               };
             }
-          } else {
-            draftStroke = {
-              ...draftStroke,
-              points: [interaction.startPoint, projected.point],
-            };
           }
         }
       } else if (distance(interaction.lastPoint, world) >= 1 / Math.max(0.5, viewport.scale)) {
@@ -1213,6 +1408,51 @@ function onPointerMove(event: PointerEvent): void {
       requestRender();
       return;
     }
+    case 'compass-draw': {
+      const pointerAngle = Math.atan2(
+        world.y - interaction.pivot.y,
+        world.x - interaction.pivot.x,
+      );
+      interaction.sweep += normalizeAngleDelta(pointerAngle - interaction.lastPointerAngle);
+      interaction.lastPointerAngle = pointerAngle;
+      store.updateInstrument(interaction.instrumentId, {
+        rotation: interaction.startRotation + interaction.sweep,
+      });
+      appendCompassArc(interaction, interaction.sweep);
+      requestRender();
+      return;
+    }
+    case 'compass-arm': {
+      const dx = world.x - interaction.pivot.x;
+      const dy = world.y - interaction.pivot.y;
+      const dist = Math.hypot(dx, dy);
+      const pointerAngle = Math.atan2(dy, dx);
+      interaction.sweep += normalizeAngleDelta(pointerAngle - interaction.lastPointerAngle);
+      interaction.lastPointerAngle = pointerAngle;
+      if (interaction.mode === 'undecided') {
+        const radial = Math.abs(dist - interaction.radius);
+        const tangential = Math.abs(interaction.sweep) * interaction.radius;
+        const threshold = 5 / Math.max(0.2, viewport.scale);
+        if (radial <= threshold && tangential <= threshold) return;
+        if (radial > tangential * 1.25) {
+          interaction.mode = 'opening';
+        } else {
+          interaction.mode = 'draw';
+          ensureCompassDraft(interaction);
+        }
+      }
+      if (interaction.mode === 'opening') {
+        const opening = Math.max(24, Math.min(620, dist));
+        store.updateInstrument(interaction.instrumentId, { opening });
+      } else {
+        store.updateInstrument(interaction.instrumentId, {
+          rotation: interaction.startInstrument.rotation + interaction.sweep,
+        });
+        appendCompassArc(interaction, interaction.sweep);
+      }
+      requestRender();
+      return;
+    }
   }
 }
 
@@ -1222,6 +1462,11 @@ function finishInteraction(event: PointerEvent): void {
   if (current.kind === 'draw') {
     if (draftStroke && draftStroke.points.length) {
       store.addObject({ ...draftStroke, id: createId('stroke') });
+    }
+    draftStroke = null;
+  } else if (current.kind === 'compass-draw' || current.kind === 'compass-arm') {
+    if (draftStroke && draftStroke.points.length >= 2) {
+      store.addObject({ ...draftStroke, id: createId('stroke') }, false);
     }
     draftStroke = null;
   } else if (current.kind === 'shape') {

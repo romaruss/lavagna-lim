@@ -1,4 +1,4 @@
-import { computed, reactive, ref, shallowRef } from 'vue';
+import { computed, reactive, ref, shallowRef, watch } from 'vue';
 import { defineStore } from 'pinia';
 import {
   createDefaultWhiteboardSettings,
@@ -44,6 +44,7 @@ export const useWhiteboardStore = defineStore('whiteboard', () => {
   const redoStack = shallowRef<HistorySnapshot[]>([]);
   const exportDirty = ref(false);
   const hoveredInstrumentId = ref<string | null>(null);
+  const selectedInstrumentId = ref<string | null>(null);
 
   const settings = reactive<WhiteboardSettings>(createDefaultWhiteboardSettings());
 
@@ -55,6 +56,9 @@ export const useWhiteboardStore = defineStore('whiteboard', () => {
 
   const instruments = computed<GeometryInstrument[]>(
     () => activePage.value.instruments ?? [],
+  );
+  const selectedInstrument = computed<GeometryInstrument | null>(
+    () => instruments.value.find((item) => item.id === selectedInstrumentId.value) ?? null,
   );
   const rulerVisible = computed(() => instruments.value.some((item) => item.kind === 'ruler'));
 
@@ -106,6 +110,15 @@ export const useWhiteboardStore = defineStore('whiteboard', () => {
   function setActiveTool(tool: ToolId): void {
     activeTool.value = tool;
     if (tool !== 'select' && tool !== 'text') selectedIds.value = [];
+    if (
+      tool === 'ruler' ||
+      tool === 'setsquare' ||
+      tool === 'protractor' ||
+      tool === 'compass'
+    ) {
+      const match = [...instruments.value].reverse().find((item) => item.kind === tool);
+      if (match) selectedInstrumentId.value = match.id;
+    }
   }
 
   function setSelectedIds(ids: string[]): void {
@@ -136,7 +149,12 @@ export const useWhiteboardStore = defineStore('whiteboard', () => {
     });
     activeTool.value = kind;
     selectedIds.value = [];
+    selectedInstrumentId.value = instrument.id;
     return instrument;
+  }
+
+  function selectInstrument(id: string | null): void {
+    selectedInstrumentId.value = id;
   }
 
   function updateInstrument(
@@ -165,6 +183,7 @@ export const useWhiteboardStore = defineStore('whiteboard', () => {
       instruments: (page.instruments ?? []).filter((item) => item.id !== id),
     });
     if (hoveredInstrumentId.value === id) hoveredInstrumentId.value = null;
+    if (selectedInstrumentId.value === id) selectedInstrumentId.value = null;
   }
 
   function setHoveredInstrument(id: string | null): void {
@@ -474,6 +493,10 @@ export const useWhiteboardStore = defineStore('whiteboard', () => {
     Object.assign(settings, patch);
   }
 
+  watch(activePageId, () => {
+    selectedInstrumentId.value = null;
+  });
+
   return {
     pages,
     activePageId,
@@ -490,6 +513,8 @@ export const useWhiteboardStore = defineStore('whiteboard', () => {
     hasContent,
     exportDirty,
     instruments,
+    selectedInstrument,
+    selectedInstrumentId,
     rulerVisible,
     hoveredInstrumentId,
     pushHistory,
@@ -498,6 +523,7 @@ export const useWhiteboardStore = defineStore('whiteboard', () => {
     clearSelection,
     selectObjects,
     addInstrument,
+    selectInstrument,
     updateInstrument,
     removeInstrument,
     setHoveredInstrument,

@@ -1,23 +1,20 @@
 <script setup lang="ts">
-import {
-  computed,
-  onBeforeUnmount,
-  onMounted,
-  ref,
-  watch,
-} from 'vue';
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import DualLavagna from './DualLavagna.vue';
 import LavagnaWorkspace from './LavagnaWorkspace.vue';
-import { useWhiteboardStore } from './store';
 import {
+  getCursorPosition,
   isDesktop,
   minimizeWindow,
   onToggleClickThrough,
   quitApp,
   setAlwaysOnTop,
   setClickThrough,
+  setClickThroughSuspended,
+  startDraggingWindow,
   toggleFullscreen as toggleDesktopFullscreen,
 } from './desktop';
+import type { DesktopPoint } from './desktop';
 import { t } from './i18n';
 import './transparent.css';
 
@@ -30,26 +27,23 @@ const props = withDefaults(
 
 const emit = defineEmits<{ (e: 'back'): void }>();
 
-const store = useWhiteboardStore();
 const rootRef = ref<HTMLDivElement | null>(null);
 const dualMode = ref(false);
 const transparent = ref(false);
 const pipActive = ref(false);
 const pipFallback = ref(false);
-const fullscreen = ref(false);
 const desktop = ref(isDesktop());
 const clickThrough = ref(false);
 const alwaysOnTop = ref(true);
 let pipWindow: Window | null = null;
 let pipAnchor: Comment | null = null;
 let unlistenClickThrough: (() => void) | null = null;
+let clickThroughTimer: number | undefined;
+let clickThroughOverControls = false;
 
 type DocumentPip = {
   requestWindow(options: { width: number; height: number }): Promise<Window>;
 };
-
-const pipHostActive = computed(() => pipActive.value || pipFallback.value);
-const mouseActive = computed(() => store.activeTool === 'mouse');
 
 function copyStyles(target: Window): void {
   const nodes = document.querySelectorAll(
@@ -146,11 +140,52 @@ function enableTransparency(): void {
   syncTransparentDocument();
 }
 
+function isOverControls(point: DesktopPoint): boolean {
+  const element = document.elementFromPoint(point.x, point.y);
+  if (!element) return false;
+  return Boolean(
+    element.closest(
+      'button, a, input, select, textarea, label, [role="toolbar"], [role="dialog"], [role="menu"], [role="listbox"], .pointer-events-auto, [data-clickthrough-keep]',
+    ),
+  );
+}
+
+async function pollClickThrough(): Promise<void> {
+  if (!desktop.value || !clickThrough.value) return;
+  const point = await getCursorPosition();
+  if (!point) return;
+  const over = isOverControls(point);
+  if (over === clickThroughOverControls) return;
+  clickThroughOverControls = over;
+  await setClickThroughSuspended(over);
+}
+
+function startClickThroughWatch(): void {
+  if (!desktop.value || clickThroughTimer !== undefined) return;
+  clickThroughOverControls = false;
+  clickThroughTimer = window.setInterval(() => {
+    void pollClickThrough();
+  }, 50);
+}
+
+function stopClickThroughWatch(): void {
+  if (clickThroughTimer !== undefined) {
+    window.clearInterval(clickThroughTimer);
+    clickThroughTimer = undefined;
+  }
+  clickThroughOverControls = false;
+}
+
 async function applyClickThrough(enabled: boolean): Promise<void> {
   if (!desktop.value) return;
   if (enabled) enableTransparency();
   clickThrough.value = enabled;
+  clickThroughOverControls = false;
   await setClickThrough(enabled);
+  if (enabled && clickThrough.value) {
+    clickThroughOverControls = false;
+    await pollClickThrough();
+  }
 }
 
 function toggleClickThrough(): void {
@@ -168,6 +203,10 @@ async function minimizeApp(): Promise<void> {
 
 async function closeApp(): Promise<void> {
   await quitApp();
+}
+
+function dragWindow(): void {
+  void startDraggingWindow();
 }
 
 function closePip(): void {
@@ -189,14 +228,6 @@ function togglePip(): void {
     return;
   }
   void openPip();
-}
-
-function toggleMouseTool(): void {
-  store.setActiveTool(store.activeTool === 'mouse' ? 'pen' : 'mouse');
-}
-
-function onFullscreenChange(): void {
-  fullscreen.value = Boolean(document.fullscreenElement);
 }
 
 async function attemptFullscreen(): Promise<void> {
@@ -229,8 +260,16 @@ watch(
 
 watch(transparent, syncTransparentDocument);
 
+watch(
+  clickThrough,
+  (enabled) => {
+    if (enabled) startClickThroughWatch();
+    else stopClickThroughWatch();
+  },
+  { flush: 'sync' },
+);
+
 onMounted(() => {
-  document.addEventListener('fullscreenchange', onFullscreenChange);
   syncTransparentDocument();
   if (desktop.value) {
     void setAlwaysOnTop(true);
@@ -246,7 +285,8 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
-  document.removeEventListener('fullscreenchange', onFullscreenChange);
+  stopClickThroughWatch();
+  if (desktop.value) void setClickThrough(false);
   document.documentElement.classList.remove('lavagna-transparent');
   document.body.classList.remove('lavagna-transparent');
   unlistenClickThrough?.();
@@ -277,11 +317,17 @@ onBeforeUnmount(() => {
       :mode="props.mode"
       :transparent="transparent"
       :desktop="desktop"
+      :click-through="clickThrough"
+      :always-on-top="alwaysOnTop"
       @back="emit('back')"
       @toggle-dual="dualMode = true"
       @toggle-pip="togglePip"
       @toggle-fullscreen="toggleFullscreen"
       @toggle-transparent="toggleTransparent"
+      @toggle-click-through="toggleClickThrough"
+      @toggle-always-on-top="toggleAlwaysOnTop"
+      @minimize-window="minimizeApp"
+      @close-app="closeApp"
     />
 
     <div
@@ -290,8 +336,10 @@ onBeforeUnmount(() => {
     >
       <div
         data-tauri-drag-region
+        data-clickthrough-keep
         class="pointer-events-auto mt-1 h-2.5 w-28 cursor-move rounded-full bg-slate-500/40 transition hover:bg-brand-500/70"
         :title="t('app.dragWindow')"
+        @mousedown.left.prevent="dragWindow"
       ></div>
     </div>
 
@@ -300,115 +348,6 @@ onBeforeUnmount(() => {
       class="pointer-events-none absolute left-1/2 top-4 z-[70] -translate-x-1/2 rounded-full bg-slate-900/85 px-4 py-1.5 text-[11px] font-bold text-white shadow-lg"
     >
       {{ t('app.clickThroughActive') }}
-    </div>
-
-    <div
-      v-if="desktop || pipHostActive || transparent"
-      class="pointer-events-none absolute left-1/2 top-16 z-50 flex -translate-x-1/2 flex-wrap items-center justify-center gap-1.5"
-    >
-      <div
-        class="pointer-events-auto flex flex-wrap items-center justify-center gap-1.5 rounded-2xl border border-white/80 bg-white/95 px-2 py-1.5 shadow-lg backdrop-blur"
-      >
-        <button
-          type="button"
-          class="min-h-8 rounded-xl px-2.5 text-[11px] font-bold transition"
-          :class="
-            transparent
-              ? 'bg-brand-600 text-white'
-              : 'bg-slate-100 text-slate-600 hover:bg-brand-50'
-          "
-          :aria-pressed="transparent"
-          :title="t('app.transparentTitle')"
-          @click="toggleTransparent"
-        >
-          {{ t('app.transparentBackground') }}
-        </button>
-        <button
-          v-if="desktop"
-          type="button"
-          class="min-h-8 rounded-xl px-2.5 text-[11px] font-bold transition"
-          :class="
-            clickThrough
-              ? 'bg-brand-600 text-white'
-              : 'bg-slate-100 text-slate-600 hover:bg-brand-50'
-          "
-          :aria-pressed="clickThrough"
-          :title="t('app.clickThroughTitle')"
-          @click="toggleClickThrough"
-        >
-          <span aria-hidden="true">🖱️</span> {{ t('app.clickThrough') }}
-        </button>
-        <button
-          v-else
-          type="button"
-          class="min-h-8 rounded-xl px-2.5 text-[11px] font-bold transition"
-          :class="
-            mouseActive
-              ? 'bg-brand-600 text-white'
-              : 'bg-slate-100 text-slate-600 hover:bg-brand-50'
-          "
-          :aria-pressed="mouseActive"
-          :title="t('app.mouseTitle')"
-          @click="toggleMouseTool"
-        >
-          <span aria-hidden="true">🖱️</span> {{ t('app.mouse') }}
-        </button>
-        <button
-          v-if="desktop"
-          type="button"
-          class="min-h-8 rounded-xl px-2.5 text-[11px] font-bold transition"
-          :class="
-            alwaysOnTop
-              ? 'bg-brand-600 text-white'
-              : 'bg-slate-100 text-slate-600 hover:bg-brand-50'
-          "
-          :aria-pressed="alwaysOnTop"
-          :title="t('app.alwaysOnTopTitle')"
-          @click="toggleAlwaysOnTop"
-        >
-          <span aria-hidden="true">📌</span> {{ t('app.alwaysOnTop') }}
-        </button>
-        <button
-          v-if="pipHostActive"
-          type="button"
-          class="min-h-8 rounded-xl bg-slate-100 px-2.5 text-[11px] font-bold text-slate-600 transition hover:bg-red-50 hover:text-red-600"
-          @click="closePip"
-        >
-          {{ t('app.closePip') }}
-        </button>
-        <template v-if="desktop">
-          <span class="mx-0.5 h-6 w-px bg-slate-200" aria-hidden="true" />
-          <button
-            type="button"
-            class="min-h-8 rounded-xl bg-slate-100 px-2.5 text-[11px] font-bold text-slate-600 transition hover:bg-brand-50"
-            :title="t('app.minimizeTitle')"
-            @click="minimizeApp"
-          >
-            {{ t('app.minimize') }}
-          </button>
-          <button
-            type="button"
-            class="min-h-8 rounded-xl bg-slate-100 px-2.5 text-[11px] font-bold text-slate-600 transition hover:bg-red-50 hover:text-red-600"
-            :title="t('app.closeTitle')"
-            @click="closeApp"
-          >
-            {{ t('app.close') }}
-          </button>
-        </template>
-      </div>
-    </div>
-
-    <div
-      v-if="!fullscreen && !pipHostActive && !dualMode"
-      class="pointer-events-none absolute bottom-3 left-3 z-40"
-    >
-      <button
-        type="button"
-        class="pointer-events-auto min-h-8 rounded-full border border-white/80 bg-white/95 px-3 text-[11px] font-bold text-slate-500 shadow-lg backdrop-blur transition hover:bg-brand-50 hover:text-brand-700"
-        @click="toggleFullscreen"
-      >
-        {{ t('app.enterFullscreen') }}
-      </button>
     </div>
   </div>
 </template>

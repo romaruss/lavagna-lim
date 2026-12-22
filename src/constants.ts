@@ -190,6 +190,9 @@ export function createInstrument(
     rotation: 0,
     scale: preset.scale,
     opening: preset.opening,
+    protractorMode: 'half',
+    setsquareAngle: '45',
+    rulerUnit: 'cm',
   };
 }
 

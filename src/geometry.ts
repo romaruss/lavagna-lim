@@ -8,7 +8,6 @@ import type {
   BoardObject,
   Bounds,
   GeometryInstrument,
-  GeometryInstrumentKind,
   ImageObject,
   PageBackground,
   Point,
@@ -703,6 +702,72 @@ function instrumentWorldToLocal(instrument: GeometryInstrument, world: Point): P
   };
 }
 
+export function getProtractorGeometry(instrument: GeometryInstrument): {
+  radius: number;
+  halfBaseline: number;
+  top: number;
+  bottom: number;
+  full: boolean;
+} {
+  const scale = Math.max(0.35, instrument.scale);
+  const full = instrument.protractorMode === 'full';
+  const radius = 230 * scale;
+  return {
+    radius,
+    halfBaseline: 240 * scale,
+    top: -radius,
+    bottom: full ? radius : 20 * scale,
+    full,
+  };
+}
+
+export function getSetsquareGeometry(instrument: GeometryInstrument): {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+  vertices: Point[];
+} {
+  const scale = Math.max(0.35, instrument.scale);
+  const left = -150 * scale;
+  const right = 160 * scale;
+  const bottom = 160 * scale;
+  const height =
+    instrument.setsquareAngle === '30'
+      ? Math.abs(right - left) * Math.tan(Math.PI / 6)
+      : 300 * scale;
+  const top = bottom - height;
+  return {
+    left,
+    right,
+    top,
+    bottom,
+    vertices: [
+      { x: left, y: top },
+      { x: left, y: bottom },
+      { x: right, y: bottom },
+    ],
+  };
+}
+
+export function projectPointOnProtractorArc(
+  instrument: GeometryInstrument,
+  point: Point,
+): { point: Point; angle: number; distance: number } {
+  const { radius, full } = getProtractorGeometry(instrument);
+  const local = instrumentWorldToLocal(instrument, point);
+  let angle = Math.atan2(local.y, local.x);
+  if (!full && local.y > 0) {
+    angle = local.x >= 0 ? 0 : Math.PI;
+  }
+  const projectedLocal = {
+    x: Math.cos(angle) * radius,
+    y: Math.sin(angle) * radius,
+  };
+  const projected = instrumentLocalToWorld(instrument, projectedLocal);
+  return { point: projected, angle, distance: distance(point, projected) };
+}
+
 export function getInstrumentHandles(instrument: GeometryInstrument): InstrumentHandles {
   const scale = Math.max(0.35, instrument.scale);
   if (instrument.kind === 'compass') {
@@ -714,28 +779,32 @@ export function getInstrumentHandles(instrument: GeometryInstrument): Instrument
       close: instrumentLocalToWorld(instrument, { x: -42, y: hingeY - 34 }),
     };
   }
-  const base: Record<Exclude<GeometryInstrumentKind, 'compass'>, {
-    halfWidth: number;
-    top: number;
-    bottom: number;
-  }> = {
-    ruler: { halfWidth: 270, top: -38, bottom: 38 },
-    setsquare: { halfWidth: 160, top: -160, bottom: 160 },
-    protractor: { halfWidth: 240, top: -230, bottom: 20 },
-  };
-  const dimensions = base[instrument.kind];
+  let halfWidth = 270 * scale;
+  let top = -38 * scale;
+  let bottom = 38 * scale;
+  if (instrument.kind === 'setsquare') {
+    const geometry = getSetsquareGeometry(instrument);
+    halfWidth = Math.max(Math.abs(geometry.left), Math.abs(geometry.right));
+    top = geometry.top;
+    bottom = geometry.bottom;
+  } else if (instrument.kind === 'protractor') {
+    const geometry = getProtractorGeometry(instrument);
+    halfWidth = geometry.halfBaseline;
+    top = geometry.top;
+    bottom = geometry.bottom;
+  }
   return {
     rotate: instrumentLocalToWorld(instrument, {
       x: 0,
-      y: dimensions.top * scale - 36,
+      y: top - 36,
     }),
     scale: instrumentLocalToWorld(instrument, {
-      x: dimensions.halfWidth * scale + 24,
-      y: dimensions.bottom * scale,
+      x: halfWidth + 24,
+      y: bottom,
     }),
     close: instrumentLocalToWorld(instrument, {
-      x: dimensions.halfWidth * scale + 24,
-      y: dimensions.top * scale - 36,
+      x: halfWidth + 24,
+      y: top - 36,
     }),
   };
 }
@@ -746,13 +815,15 @@ export function getInstrumentBounds(instrument: GeometryInstrument): Bounds {
   let top = -38 * scale;
   let bottom = 38 * scale;
   if (instrument.kind === 'setsquare') {
-    halfWidth = 160 * scale;
-    top = -160 * scale;
-    bottom = 160 * scale;
+    const geometry = getSetsquareGeometry(instrument);
+    halfWidth = Math.max(Math.abs(geometry.left), Math.abs(geometry.right));
+    top = geometry.top;
+    bottom = geometry.bottom;
   } else if (instrument.kind === 'protractor') {
-    halfWidth = 240 * scale;
-    top = -230 * scale;
-    bottom = 20 * scale;
+    const geometry = getProtractorGeometry(instrument);
+    halfWidth = geometry.halfBaseline;
+    top = geometry.top;
+    bottom = geometry.bottom;
   } else if (instrument.kind === 'compass') {
     halfWidth = Math.max(instrument.opening, 80);
     top = -Math.max(70, instrument.opening * 0.78);
@@ -796,11 +867,9 @@ export function projectPointOnInstrumentEdge(
     return { point: projected, distance: distance(point, projected) };
   }
   if (instrument.kind === 'setsquare') {
-    const vertices = [
-      { x: -150 * scale, y: -140 * scale },
-      { x: -150 * scale, y: 160 * scale },
-      { x: 160 * scale, y: 160 * scale },
-    ].map((vertex) => instrumentLocalToWorld(instrument, vertex));
+    const vertices = getSetsquareGeometry(instrument).vertices.map((vertex) =>
+      instrumentLocalToWorld(instrument, vertex),
+    );
     let best: { point: Point; distance: number } | null = null;
     for (let index = 0; index < vertices.length; index += 1) {
       const candidate = nearestOnSegment(
@@ -813,21 +882,14 @@ export function projectPointOnInstrumentEdge(
     return best;
   }
   if (instrument.kind === 'protractor') {
-    const radius = 230 * scale;
+    const geometry = getProtractorGeometry(instrument);
+    const arc = projectPointOnProtractorArc(instrument, point);
+    if (geometry.full) return arc;
     const baseline = nearestOnSegment(
       point,
-      instrumentLocalToWorld(instrument, { x: -240 * scale, y: 0 }),
-      instrumentLocalToWorld(instrument, { x: 240 * scale, y: 0 }),
+      instrumentLocalToWorld(instrument, { x: -geometry.halfBaseline, y: 0 }),
+      instrumentLocalToWorld(instrument, { x: geometry.halfBaseline, y: 0 }),
     );
-    const rawAngle = Math.atan2(local.y, local.x);
-    let arcAngle = rawAngle;
-    if (arcAngle > 0) arcAngle = arcAngle > Math.PI / 2 ? Math.PI : 0;
-    const arcPointLocal = {
-      x: Math.cos(arcAngle) * radius,
-      y: Math.sin(arcAngle) * radius,
-    };
-    const arcPoint = instrumentLocalToWorld(instrument, arcPointLocal);
-    const arc = { point: arcPoint, distance: distance(point, arcPoint) };
     return baseline.distance <= arc.distance ? baseline : arc;
   }
   const radial = Math.hypot(local.x, local.y);
@@ -878,22 +940,30 @@ export function instrumentHitTest(
     return null;
   }
   if (instrument.kind === 'setsquare') {
-    const inX = local.x >= -150 * scale - padding - 4 && local.x <= 160 * scale + padding + 4;
-    const inY = local.y >= -140 * scale - padding - 4 && local.y <= 160 * scale + padding + 4;
-    if (!inX || !inY) return null;
-    const hypotenuseY = -140 * scale + ((local.x + 150 * scale) / (310 * scale)) * (300 * scale);
-    if (local.y >= hypotenuseY - padding - 4) {
+    const { vertices } = getSetsquareGeometry(instrument);
+    const inside = pointInTriangle(local, vertices[0], vertices[1], vertices[2]);
+    if (inside || (edge && edge.distance <= padding + 4)) {
       return edge && edge.distance <= edgeThreshold ? 'edge' : 'body';
     }
     return null;
   }
+  const geometry = getProtractorGeometry(instrument);
   const dx = local.x;
   const dy = local.y;
-  if (Math.abs(dx) <= 240 * scale + padding + 4 && dy >= -padding - 4 && dy <= 20 * scale + padding + 4) {
-    const radial = Math.hypot(dx, dy);
-    if (dy <= 4 && radial <= 230 * scale + padding + 4) {
+  const radial = Math.hypot(dx, dy);
+  if (geometry.full) {
+    if (radial <= geometry.radius + padding + 4) {
       return edge && edge.distance <= edgeThreshold ? 'edge' : 'body';
     }
+    return null;
+  }
+  const inHalfDisk = dy <= 0 && radial <= geometry.radius + padding + 4;
+  const inBase =
+    dy > 0 &&
+    dy <= 20 * scale + padding + 4 &&
+    Math.abs(dx) <= geometry.halfBaseline + padding + 4;
+  if (inHalfDisk || inBase) {
+    return edge && edge.distance <= edgeThreshold ? 'edge' : 'body';
   }
   return null;
 }

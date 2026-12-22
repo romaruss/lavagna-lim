@@ -23,8 +23,10 @@ const props = withDefaults(
   defineProps<{
     persistent?: boolean;
     transparent?: boolean;
+    desktop?: boolean;
+    clickThrough?: boolean;
   }>(),
-  { persistent: true, transparent: false },
+  { persistent: true, transparent: false, desktop: false, clickThrough: false },
 );
 
 const emit = defineEmits<{
@@ -34,6 +36,7 @@ const emit = defineEmits<{
   (e: 'image-selected', image: { src: string; width: number; height: number }): void;
   (e: 'notify', message: string, tone: 'success' | 'error'): void;
   (e: 'toggle-transparent'): void;
+  (e: 'toggle-click-through'): void;
 }>();
 
 type PanelId =
@@ -53,6 +56,7 @@ const TOOL_PANELS: ToolPanel[] = ['pen', 'highlighter', 'eraser', 'shapes', 'tex
 
 const store = useWhiteboardStore();
 const openPanel = ref<PanelId | null>(null);
+const menuOpen = ref(false);
 const busy = ref<string | null>(null);
 const backgroundInput = ref<HTMLInputElement | null>(null);
 const importInput = ref<HTMLInputElement | null>(null);
@@ -191,12 +195,35 @@ function forwardNotify(message: string, tone: 'success' | 'error'): void {
   emit('notify', message, tone);
 }
 
+function toggleMenu(): void {
+  menuOpen.value = !menuOpen.value;
+  if (menuOpen.value) openPanel.value = null;
+  void nextTick(clampDock);
+}
+
 function togglePanel(panel: PanelId): void {
+  menuOpen.value = false;
   openPanel.value = openPanel.value === panel ? null : panel;
   void nextTick(clampDock);
 }
 
+function isToolActive(tool: (typeof toolButtons)[number]): boolean {
+  if (tool.id === 'mouse' && props.desktop) return props.clickThrough;
+  return store.activeTool === tool.id;
+}
+
+function onToolClick(tool: (typeof toolButtons)[number]): void {
+  if (tool.id === 'mouse' && props.desktop) {
+    openPanel.value = null;
+    menuOpen.value = false;
+    emit('toggle-click-through');
+    return;
+  }
+  selectTool(tool.id, tool.panel);
+}
+
 function selectTool(tool: ToolId, panel?: PanelId): void {
+  menuOpen.value = false;
   if (panel && openPanel.value === panel && store.activeTool === tool) {
     openPanel.value = null;
     void nextTick(clampDock);
@@ -217,11 +244,13 @@ function selectTool(tool: ToolId, panel?: PanelId): void {
 
 function openTool(tool: ClassToolId): void {
   openPanel.value = null;
+  menuOpen.value = false;
   emit('open-class-tool', tool);
 }
 
 function openLibrary(): void {
   openPanel.value = null;
+  menuOpen.value = false;
   emit('open-library');
 }
 
@@ -286,6 +315,8 @@ function removeBackgroundImage(): void {
 }
 
 function triggerImageInsert(): void {
+  menuOpen.value = false;
+  openPanel.value = null;
   imageInput.value?.click();
 }
 
@@ -408,6 +439,71 @@ onBeforeUnmount(() => {
         @close="openPanel = null"
         @notify="forwardNotify"
       />
+
+      <Transition
+        enter-active-class="transition duration-150 ease-out"
+        enter-from-class="-translate-x-2 opacity-0"
+        leave-active-class="transition duration-100 ease-in"
+        leave-to-class="-translate-x-2 opacity-0"
+      >
+        <div
+          v-if="menuOpen"
+          class="pointer-events-auto w-[min(360px,calc(100vw-1rem))] max-w-full rounded-3xl border border-white/80 bg-white/95 p-3 shadow-2xl backdrop-blur"
+          role="dialog"
+          aria-live="polite"
+          @pointerdown.stop
+          @dblclick.stop
+          @wheel.stop
+        >
+          <div class="grid grid-cols-2 gap-1.5">
+            <button
+              v-for="item in utilityButtons"
+              :key="item.id"
+              type="button"
+              class="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-2 text-[11px] font-bold text-slate-700 transition hover:border-brand-300 hover:bg-brand-50"
+              @click="togglePanel(item.id)"
+            >
+              <span class="text-lg leading-none" aria-hidden="true">{{ item.icon }}</span>
+              <span class="truncate">{{ t(item.labelKey) }}</span>
+            </button>
+          </div>
+          <div class="mt-2 flex items-center justify-between gap-2 rounded-2xl bg-slate-50 px-2 py-1.5">
+            <LanguageSelect />
+          </div>
+          <div class="mt-2 grid grid-cols-2 gap-1.5">
+            <button
+              v-if="persistent"
+              type="button"
+              class="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-2 text-[11px] font-bold text-slate-700 transition hover:border-brand-300 hover:bg-brand-50"
+              @click="openLibrary"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                class="h-5 w-5 shrink-0"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                <path d="M3 10h18" />
+              </svg>
+              <span class="truncate">{{ t('tool.saves') }}</span>
+            </button>
+            <button
+              type="button"
+              class="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-2 text-[11px] font-bold text-slate-700 transition hover:border-brand-300 hover:bg-brand-50 disabled:opacity-50"
+              :disabled="busy === 'image'"
+              @click="triggerImageInsert"
+            >
+              <span class="text-lg leading-none" aria-hidden="true">📷</span>
+              <span class="truncate">{{ t('tool.image') }}</span>
+            </button>
+          </div>
+        </div>
+      </Transition>
 
     <Transition
       enter-active-class="transition duration-150 ease-out"
@@ -775,39 +871,20 @@ onBeforeUnmount(() => {
           type="button"
           class="flex h-12 w-[58px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl px-0.5 text-[10px] font-bold leading-none transition"
           :class="
-            store.activeTool === tool.id
+            isToolActive(tool)
               ? 'bg-brand-600 text-white shadow-md'
               : 'text-slate-700 hover:bg-brand-50'
           "
-          :aria-pressed="store.activeTool === tool.id"
-          :aria-label="t(tool.titleKey ?? tool.labelKey)"
-          :title="t(tool.titleKey ?? tool.labelKey)"
-          @click="selectTool(tool.id, tool.panel)"
+          :aria-pressed="isToolActive(tool)"
+          :aria-label="t(tool.id === 'mouse' && props.desktop ? 'app.clickThroughTitle' : (tool.titleKey ?? tool.labelKey))"
+          :title="t(tool.id === 'mouse' && props.desktop ? 'app.clickThroughTitle' : (tool.titleKey ?? tool.labelKey))"
+          @click="onToolClick(tool)"
         >
           <span class="text-lg leading-none" aria-hidden="true">{{ tool.icon }}</span>
           <span class="max-w-full truncate">{{ t(tool.labelKey) }}</span>
         </button>
 
         <span class="mx-0.5 h-8 w-px shrink-0 bg-slate-200" aria-hidden="true" />
-
-        <button
-          v-for="item in utilityButtons"
-          :key="item.id"
-          type="button"
-          class="flex h-12 w-[58px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl px-0.5 text-[10px] font-bold leading-none transition"
-          :class="
-            openPanel === item.id
-              ? 'bg-brand-100 text-brand-800'
-              : 'text-slate-700 hover:bg-brand-50'
-          "
-          :aria-expanded="openPanel === item.id"
-          :aria-label="t(item.labelKey)"
-          :title="t(item.labelKey)"
-          @click="togglePanel(item.id)"
-        >
-          <span class="text-lg leading-none" aria-hidden="true">{{ item.icon }}</span>
-          <span class="max-w-full truncate">{{ t(item.labelKey) }}</span>
-        </button>
 
         <button
           type="button"
@@ -826,44 +903,25 @@ onBeforeUnmount(() => {
           <span class="max-w-full truncate">{{ t('tool.transparent') }}</span>
         </button>
 
-        <LanguageSelect compact />
-
-        <span class="mx-0.5 h-8 w-px shrink-0 bg-slate-200" aria-hidden="true" />
-
         <button
-          v-if="persistent"
           type="button"
-          class="flex h-12 w-[58px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl px-0.5 text-[10px] font-bold leading-none text-slate-700 transition hover:bg-brand-50"
-          :title="t('tool.saves')"
-          :aria-label="t('tool.saves')"
-          @click="openLibrary"
+          class="flex h-12 w-10 shrink-0 items-center justify-center rounded-2xl text-slate-600 transition hover:bg-brand-50"
+          :class="menuOpen ? 'bg-brand-100 text-brand-800' : ''"
+          :aria-expanded="menuOpen"
+          :aria-label="t('toolbar.more')"
+          :title="t('toolbar.more')"
+          @click="toggleMenu"
         >
           <svg
             viewBox="0 0 24 24"
-            class="h-5 w-5"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
+            class="h-6 w-6"
+            fill="currentColor"
             aria-hidden="true"
           >
-            <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-            <path d="M3 10h18" />
+            <circle cx="12" cy="5" r="1.8" />
+            <circle cx="12" cy="12" r="1.8" />
+            <circle cx="12" cy="19" r="1.8" />
           </svg>
-          <span>{{ t('tool.saves') }}</span>
-        </button>
-
-        <button
-          type="button"
-          class="flex h-12 w-[58px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl px-0.5 text-[10px] font-bold leading-none text-slate-700 transition hover:bg-brand-50 disabled:opacity-50"
-          :disabled="busy === 'image'"
-          :title="t('tool.image')"
-          :aria-label="t('tool.image')"
-          @click="triggerImageInsert"
-        >
-          <span class="text-lg leading-none" aria-hidden="true">📷</span>
-          <span>{{ t('tool.image') }}</span>
         </button>
         <input
           ref="imageInput"

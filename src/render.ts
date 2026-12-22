@@ -16,6 +16,8 @@ import {
   getBackgroundImageRect,
   getInstrumentHandles,
   getPageContentBounds,
+  getProtractorGeometry,
+  getSetsquareGeometry,
   measureTextSize,
   textFont,
   textLines,
@@ -322,8 +324,10 @@ export function drawScene(
     dpr * viewport.x,
     dpr * viewport.y,
   );
-  drawPattern(ctx, page.background, visible);
-  drawBackgroundImage(ctx, page.background);
+  if (!transparent) {
+    drawPattern(ctx, page.background, visible);
+    drawBackgroundImage(ctx, page.background);
+  }
   for (const object of page.objects) {
     drawObject(ctx, object);
   }
@@ -554,14 +558,23 @@ export function drawGeometryInstrument(
     ctx.stroke();
     ctx.strokeStyle = '#78350f';
     ctx.lineWidth = 1.8;
-    const step = 20 * scale;
-    const count = Math.floor((halfLength * 2) / step);
+    const isInch = instrument.rulerUnit === 'inch';
+    const minorPerUnit = isInch ? 8 : 10;
+    const unitStep = isInch ? (40 * scale) / 2.54 : 40 * scale;
+    const step = unitStep / minorPerUnit;
+    const count = Math.max(1, Math.floor((halfLength * 2) / step));
+    const majorEvery = minorPerUnit;
+    const mediumEvery = isInch ? 4 : 5;
     for (let index = 0; index <= count; index += 1) {
       const x = -halfLength + index * step;
-      const major = index % 5 === 0;
+      const major = index % majorEvery === 0;
+      const medium = index % mediumEvery === 0;
       ctx.beginPath();
       ctx.moveTo(x, -halfThickness + 2);
-      ctx.lineTo(x, -halfThickness + (major ? 24 : 13) * scale);
+      ctx.lineTo(
+        x,
+        -halfThickness + (major ? 24 : medium ? 17 : 10) * scale,
+      );
       ctx.stroke();
     }
     if (scale >= 0.6) {
@@ -569,16 +582,13 @@ export function drawGeometryInstrument(
       ctx.font = `700 ${Math.max(9, 12 * scale)}px Arial, sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      for (let index = 0; index <= count; index += 5) {
-        ctx.fillText(String(index / 5), -halfLength + index * step, 10 * scale);
+      for (let index = 0; index <= count; index += majorEvery) {
+        ctx.fillText(String(index / majorEvery), -halfLength + index * step, 10 * scale);
       }
     }
   } else if (instrument.kind === 'setsquare') {
-    const vertices = [
-      { x: -150 * scale, y: -140 * scale },
-      { x: -150 * scale, y: 160 * scale },
-      { x: 160 * scale, y: 160 * scale },
-    ];
+    const geometry = getSetsquareGeometry(instrument);
+    const vertices = geometry.vertices;
     ctx.save();
     ctx.shadowColor = 'rgba(15, 23, 42, 0.22)';
     ctx.shadowBlur = 10;
@@ -607,27 +617,47 @@ export function drawGeometryInstrument(
     ctx.stroke();
     ctx.strokeStyle = '#1e3a8a';
     ctx.lineWidth = 1.6;
-    for (let index = 1; index <= 10; index += 1) {
-      const y = 160 * scale - index * 24 * scale;
+    const tick = 24 * scale;
+    const verticalTicks = Math.floor((geometry.bottom - geometry.top) / tick);
+    for (let index = 1; index <= verticalTicks; index += 1) {
+      const y = geometry.bottom - index * tick;
       const length = index % 5 === 0 ? 22 * scale : 12 * scale;
       ctx.beginPath();
-      ctx.moveTo(-150 * scale, y);
-      ctx.lineTo(-150 * scale + length, y);
-      ctx.stroke();
-      const x = -150 * scale + index * 24 * scale;
-      ctx.beginPath();
-      ctx.moveTo(x, 160 * scale);
-      ctx.lineTo(x, 160 * scale - length);
+      ctx.moveTo(geometry.left, y);
+      ctx.lineTo(geometry.left + length, y);
       ctx.stroke();
     }
+    const horizontalTicks = Math.floor((geometry.right - geometry.left) / tick);
+    for (let index = 1; index <= horizontalTicks; index += 1) {
+      const x = geometry.left + index * tick;
+      const length = index % 5 === 0 ? 22 * scale : 12 * scale;
+      ctx.beginPath();
+      ctx.moveTo(x, geometry.bottom);
+      ctx.lineTo(x, geometry.bottom - length);
+      ctx.stroke();
+    }
+    if (scale >= 0.6) {
+      ctx.fillStyle = '#1e3a8a';
+      ctx.font = `700 ${Math.max(9, 12 * scale)}px Arial, sans-serif`;
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText(
+        instrument.setsquareAngle === '30' ? '30°' : '45°',
+        geometry.right - 14 * scale,
+        geometry.bottom - 12 * scale,
+      );
+    }
   } else if (instrument.kind === 'protractor') {
-    const radius = 230 * scale;
+    const geometry = getProtractorGeometry(instrument);
+    const { radius, halfBaseline, full } = geometry;
+    const totalDegrees = full ? 360 : 180;
     ctx.save();
     ctx.shadowColor = 'rgba(15, 23, 42, 0.22)';
     ctx.shadowBlur = 10;
     ctx.shadowOffsetY = 5;
     ctx.beginPath();
-    ctx.arc(0, 0, radius, Math.PI, Math.PI * 2);
+    if (full) ctx.arc(0, 0, radius, 0, Math.PI * 2);
+    else ctx.arc(0, 0, radius, Math.PI, Math.PI * 2);
     ctx.closePath();
     ctx.fillStyle = 'rgba(167, 243, 208, 0.5)';
     ctx.fill();
@@ -636,12 +666,12 @@ export function drawGeometryInstrument(
     ctx.lineWidth = 2.6;
     ctx.stroke();
     ctx.beginPath();
-    ctx.moveTo(-240 * scale, 0);
-    ctx.lineTo(240 * scale, 0);
+    ctx.moveTo(-halfBaseline, 0);
+    ctx.lineTo(halfBaseline, 0);
     ctx.stroke();
     ctx.strokeStyle = 'rgba(4, 120, 87, 0.75)';
     ctx.lineWidth = 1.5;
-    for (let degree = 0; degree <= 180; degree += 10) {
+    for (let degree = 0; degree <= totalDegrees; degree += 10) {
       const angle = Math.PI + (degree * Math.PI) / 180;
       const major = degree % 30 === 0;
       const inner = radius - (major ? 28 : 15) * scale;
@@ -651,14 +681,16 @@ export function drawGeometryInstrument(
       ctx.stroke();
     }
     ctx.beginPath();
-    ctx.arc(0, 0, radius - 44 * scale, Math.PI, Math.PI * 2);
+    if (full) ctx.arc(0, 0, radius - 44 * scale, 0, Math.PI * 2);
+    else ctx.arc(0, 0, radius - 44 * scale, Math.PI, Math.PI * 2);
     ctx.stroke();
     if (scale >= 0.6) {
       ctx.fillStyle = '#065f46';
       ctx.font = `700 ${Math.max(8, 10 * scale)}px Arial, sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      for (let degree = 0; degree <= 180; degree += 30) {
+      const maxLabel = full ? totalDegrees - 30 : totalDegrees;
+      for (let degree = 0; degree <= maxLabel; degree += 30) {
         const angle = Math.PI + (degree * Math.PI) / 180;
         const labelRadius = radius - 62 * scale;
         ctx.fillText(String(degree), Math.cos(angle) * labelRadius, Math.sin(angle) * labelRadius);

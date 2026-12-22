@@ -31,6 +31,40 @@ fn get_click_through(state: tauri::State<'_, ClickThroughState>) -> bool {
     state.0.load(Ordering::SeqCst)
 }
 
+/// Sospende temporaneamente il click-through senza cambiare la scelta
+/// dell'utente, così i comandi della lavagna restano cliccabili.
+#[tauri::command]
+fn set_click_through_suspended(
+    window: tauri::WebviewWindow,
+    state: tauri::State<'_, ClickThroughState>,
+    suspended: bool,
+) -> Result<(), String> {
+    let desired = state.0.load(Ordering::SeqCst);
+    apply_click_through(&window, desired && !suspended)
+}
+
+#[derive(serde::Serialize)]
+struct CursorPosition {
+    x: f64,
+    y: f64,
+}
+
+#[tauri::command]
+fn get_cursor_position(window: tauri::WebviewWindow) -> Result<CursorPosition, String> {
+    let cursor = window.cursor_position().map_err(|error| error.to_string())?;
+    let origin = window.inner_position().map_err(|error| error.to_string())?;
+    let scale = window.scale_factor().map_err(|error| error.to_string())?;
+    Ok(CursorPosition {
+        x: (cursor.x - origin.x as f64) / scale,
+        y: (cursor.y - origin.y as f64) / scale,
+    })
+}
+
+#[tauri::command]
+fn start_dragging(window: tauri::WebviewWindow) -> Result<(), String> {
+    window.start_dragging().map_err(|error| error.to_string())
+}
+
 #[tauri::command]
 fn set_always_on_top(window: tauri::WebviewWindow, enabled: bool) -> Result<(), String> {
     window
@@ -122,6 +156,9 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             set_click_through,
             get_click_through,
+            set_click_through_suspended,
+            get_cursor_position,
+            start_dragging,
             set_always_on_top,
             toggle_fullscreen,
             minimize_window,
