@@ -85,12 +85,26 @@ The Vite dev server listens on all interfaces (`0.0.0.0`) so it can be opened fr
 
 `npm run site:build` runs the web app build and generates `site-dist/`:
 
-- `/` — Italian landing page
+- `/` — Italian landing page with the live embedded whiteboard
 - `/en/`, `/fr/`, `/de/` — localized landing pages
+- `/download/`, `/en/download/`, `/fr/download/`, `/de/download/` — download pages that load the latest GitHub Release assets automatically
 - `/app/` — the complete Limee web app, including the OCR model and runtime
 - `/assets/`, `/styles.css`, `/app.js` — landing page assets
 
-The Cloudflare Pages project is configured in `wrangler.toml` with `pages_build_output_dir = "site-dist"`. The `deploy-site` workflow builds `site-dist/` on every push to `main`, uploads it as an artifact, and deploys it to the `limee` Pages project when these repository secrets are configured:
+### Cloudflare Pages
+
+The project is configured in `wrangler.toml` with `pages_build_output_dir = "site-dist"` and uses Node 22 (`.node-version`).
+
+If you connect the repository manually from the Cloudflare dashboard, use these settings:
+
+- **Build command:** `npm run site:build`
+- **Build output directory:** `site-dist`
+- **Production branch:** `main`
+- **Node version:** `22` (read from `.node-version`)
+
+Do not use `npm run build` alone: it only creates the web app in `dist/`. `npm run site:build` builds the app, generates the localized landing and download pages, and puts everything (including `/app/`) inside `site-dist/`.
+
+The `deploy-site` workflow builds `site-dist/` on every push to `main` and on published releases, uploads it as an artifact, and deploys it to the `limee` Pages project when these repository secrets are configured:
 
 - `CLOUDFLARE_API_TOKEN`
 - `CLOUDFLARE_ACCOUNT_ID`
@@ -103,7 +117,7 @@ npx wrangler pages project create limee --production-branch=main
 npx wrangler pages deploy site-dist --project-name=limee --branch=main
 ```
 
-The landing page links to the latest GitHub Release for desktop downloads and automatically resolves direct installer assets when the release API is available.
+The landing and download pages read the latest GitHub Release from the browser (`/releases/latest`), so new desktop installers appear automatically without rebuilding the site.
 
 ## Releases
 

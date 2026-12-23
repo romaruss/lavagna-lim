@@ -23,6 +23,11 @@ const en: Record<MessageKey, string> = {
   'app.closeTitle': 'Close the whiteboard',
   'app.close': 'Close',
   'app.enterFullscreen': 'Enter fullscreen',
+  'app.webTransparencyTitle': 'Transparent mode is not available on the web',
+  'app.webTransparencyText':
+    'The transparent whiteboard only works in the desktop app for Windows, Linux and macOS, where it can show the applications underneath and let clicks pass through. Download Limee to use it.',
+  'app.webTransparencyDownload': 'Go to the download page',
+  'app.webTransparencyClose': 'Close',
 
   'language.label': 'Language',
   'language.selectAria': 'Select language',
@@ -358,6 +363,8 @@ const en: Record<MessageKey, string> = {
   'stage.editTextAria': 'Edit text',
   'stage.resetViewAria': 'Reset view to 100% and center the sheet',
   'stage.resetViewTitle': 'Click to return to 100% and center the sheet',
+  'stage.zoomInAria': 'Zoom in',
+  'stage.zoomOutAria': 'Zoom out',
 
   'storage.invalidLesson': 'The selected file is not a valid lesson file.',
   'storage.invalidBoard': 'The selected file does not contain a valid whiteboard.',

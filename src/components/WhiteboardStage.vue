@@ -1668,19 +1668,41 @@ defineExpose({
       @mousedown.stop
     />
 
-    <button
-      type="button"
-      class="absolute bottom-3 right-3 z-20 flex h-10 min-w-16 items-center justify-center rounded-full border border-white/80 bg-white/95 px-3 text-sm font-bold text-slate-600 shadow-lg backdrop-blur transition hover:bg-brand-50 hover:text-brand-700"
-      :class="store.activeTool === 'mouse' ? 'pointer-events-auto' : ''"
-      :aria-label="t('stage.resetViewAria')"
-      :title="t('stage.resetViewTitle')"
+    <div
+      class="pointer-events-auto absolute bottom-3 left-3 z-20 flex flex-col items-center gap-1 rounded-2xl border border-white/80 bg-white/95 p-1 shadow-lg backdrop-blur"
+      data-clickthrough-keep
       @pointerdown.stop
       @mousedown.stop
       @dblclick.stop
       @wheel.stop
-      @click="resetView"
     >
-      {{ zoomPercent }}%
-    </button>
+      <button
+        type="button"
+        class="flex h-7 w-10 items-center justify-center rounded-xl text-base font-bold leading-none text-slate-600 transition hover:bg-brand-50 hover:text-brand-700"
+        :aria-label="t('stage.zoomInAria')"
+        :title="t('stage.zoomInAria')"
+        @click="zoomIn"
+      >
+        +
+      </button>
+      <button
+        type="button"
+        class="flex h-8 min-w-14 items-center justify-center rounded-xl bg-slate-50 px-2 text-sm font-bold text-slate-600 transition hover:bg-brand-50 hover:text-brand-700"
+        :aria-label="t('stage.resetViewAria')"
+        :title="t('stage.resetViewTitle')"
+        @click="resetView"
+      >
+        {{ zoomPercent }}%
+      </button>
+      <button
+        type="button"
+        class="flex h-7 w-10 items-center justify-center rounded-xl text-lg font-bold leading-none text-slate-600 transition hover:bg-brand-50 hover:text-brand-700"
+        :aria-label="t('stage.zoomOutAria')"
+        :title="t('stage.zoomOutAria')"
+        @click="zoomOut"
+      >
+        −
+      </button>
+    </div>
   </div>
 </template>

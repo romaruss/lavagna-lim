@@ -24,6 +24,11 @@ const de: Record<MessageKey, string> = {
   'app.closeTitle': 'Whiteboard schließen',
   'app.close': 'Schließen',
   'app.enterFullscreen': 'Vollbild aktivieren',
+  'app.webTransparencyTitle': 'Transparenzmodus ist im Web nicht verfügbar',
+  'app.webTransparencyText':
+    'Das transparente Whiteboard funktioniert nur in der Desktop-App für Windows, Linux und macOS, wo es die Anwendungen darunter anzeigen und Klicks durchlassen kann. Lade Limee herunter, um es zu verwenden.',
+  'app.webTransparencyDownload': 'Zur Download-Seite',
+  'app.webTransparencyClose': 'Schließen',
 
   'language.label': 'Sprache',
   'language.selectAria': 'Sprache auswählen',
@@ -361,6 +366,8 @@ const de: Record<MessageKey, string> = {
   'stage.editTextAria': 'Text bearbeiten',
   'stage.resetViewAria': 'Ansicht auf 100 % zurücksetzen und Blatt zentrieren',
   'stage.resetViewTitle': 'Klicken, um auf 100 % zurückzukehren und das Blatt zu zentrieren',
+  'stage.zoomInAria': 'Vergrößern',
+  'stage.zoomOutAria': 'Verkleinern',
 
   'storage.invalidLesson': 'Die ausgewählte Datei ist keine gültige Lektionsdatei.',
   'storage.invalidBoard': 'Die ausgewählte Datei enthält kein gültiges Whiteboard.',

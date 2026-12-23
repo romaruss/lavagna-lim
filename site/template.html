@@ -19,7 +19,7 @@
 
     <header class="site-header">
       <div class="container header-inner">
-        <a class="brand" href="{{root}}" aria-label="{{nav.home}}">
+          <a class="brand" href="{{home}}" aria-label="{{nav.home}}">
           <img src="{{root}}assets/logo.svg" alt="" width="36" height="36" />
           <span>Limee</span>
         </a>
@@ -39,7 +39,7 @@
         <nav class="site-nav" id="site-nav" aria-label="{{nav.primary}}">
           <a href="#features">{{nav.features}}</a>
           <a href="#online">{{nav.online}}</a>
-          <a href="#download">{{nav.download}}</a>
+          <a href="{{downloadHref}}">{{nav.download}}</a>
           <a href="#about">{{nav.about}}</a>
           <a class="nav-sponsor" href="{{sponsor}}" target="_blank" rel="noopener noreferrer">
             {{footer.sponsor}}
@@ -63,7 +63,7 @@
             <p class="lead">{{hero.text}}</p>
             <div class="hero-actions">
               <a class="button primary" href="{{root}}app/">{{hero.primary}}</a>
-              <a class="button secondary" href="#download">{{hero.secondary}}</a>
+              <a class="button secondary" href="{{downloadHref}}">{{hero.secondary}}</a>
             </div>
             <ul class="badge-list">
               {{heroBadges}}
@@ -149,40 +149,22 @@
             <a class="button primary" href="{{root}}app/">{{online.cta}}</a>
             <p class="small-note">{{online.note}}</p>
           </div>
-          <div class="preview-frame" role="img" aria-label="{{online.previewLabel}}">
+          <div class="preview-frame live-board">
             <div class="preview-topbar">
-              <span class="preview-url">limee.pages.dev / online</span>
-              <span class="preview-pill">Limee</span>
+              <span class="preview-url"><strong>{{online.liveBadge}}</strong> · Limee</span>
+              <a class="button small secondary" href="{{root}}app/" target="_blank" rel="noopener noreferrer">
+                {{online.embedCta}}
+              </a>
             </div>
-            <div class="preview-canvas">
-              <svg viewBox="0 0 560 320" role="presentation">
-                <path
-                  d="M66 160c38-65 67-67 88-19 16 37 34 39 48-2 18-52 57-58 79-18 20 36 42 36 72 2 20-23 42-29 68-15"
-                  fill="none"
-                  stroke="#7c3aed"
-                  stroke-width="12"
-                  stroke-linecap="round"
-                  opacity=".9"
-                />
-                <path
-                  d="M77 228c103-17 206-17 316 0"
-                  fill="none"
-                  stroke="#2dd4bf"
-                  stroke-width="9"
-                  stroke-linecap="round"
-                  opacity=".85"
-                />
-                <circle cx="408" cy="90" r="42" fill="#fce7f3" stroke="#f472b6" stroke-width="7" />
-                <path d="M388 90h40M408 70v40" fill="none" stroke="#be185d" stroke-width="7" stroke-linecap="round" />
-                <path d="M74 84h60V46" fill="none" stroke="#f59e0b" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-              <div class="preview-tools">
-                <span class="preview-tool active"></span>
-                <span class="preview-tool"></span>
-                <span class="preview-tool"></span>
-                <span class="preview-tool"></span>
-              </div>
-            </div>
+            <iframe
+              class="live-frame"
+              src="{{root}}app/?embed=1"
+              title="{{online.previewLabel}}"
+              loading="lazy"
+              allow="fullscreen; clipboard-read; clipboard-write"
+              data-live-board
+            ></iframe>
+            <p class="live-hint">{{online.liveHint}}</p>
           </div>
         </div>
       </section>
@@ -204,6 +186,9 @@
           </div>
           <div class="download-grid">
             {{downloadsHtml}}
+          </div>
+          <div class="download-cta">
+            <a class="button primary" href="{{downloadHref}}">{{download.pageCta}}</a>
           </div>
           <p class="small-note center">{{download.note}}</p>
         </div>
@@ -239,7 +224,7 @@
     <footer class="site-footer">
       <div class="container footer-inner">
         <div class="footer-brand">
-          <a class="brand" href="{{root}}" aria-label="{{nav.home}}">
+        <a class="brand" href="{{home}}" aria-label="{{nav.home}}">
             <img src="{{root}}assets/logo.svg" alt="" width="32" height="32" />
             <span>Limee</span>
           </a>
@@ -250,7 +235,7 @@
           <p class="footer-title">{{footer.links}}</p>
           <a href="#features">{{nav.features}}</a>
           <a href="#online">{{nav.online}}</a>
-          <a href="#download">{{nav.download}}</a>
+          <a href="{{downloadHref}}">{{nav.download}}</a>
           <a href="{{github}}" target="_blank" rel="noopener noreferrer">{{footer.github}}</a>
           <a href="{{releases}}" target="_blank" rel="noopener noreferrer">{{footer.releases}}</a>
           <a href="{{sponsor}}" target="_blank" rel="noopener noreferrer">{{footer.sponsor}}</a>

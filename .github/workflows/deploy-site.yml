@@ -13,7 +13,11 @@ on:
       - 'package-lock.json'
       - 'vite.config.ts'
       - 'wrangler.toml'
+      - '.node-version'
+      - '.nvmrc'
       - '.github/workflows/deploy-site.yml'
+  release:
+    types: [published]
   workflow_dispatch:
 
 permissions:

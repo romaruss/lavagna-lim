@@ -93,6 +93,7 @@ const profilePickerOpen = ref(false);
 const libraryOpen = ref(false);
 const busy = ref(false);
 const topBarCollapsed = ref(false);
+const embedded = typeof window !== 'undefined' && window.self !== window.top;
 const sessionDayKey = ref(localDayKey());
 
 let saveInterval: number | undefined;
@@ -873,7 +874,7 @@ onBeforeUnmount(() => {
           class="pointer-events-auto flex min-w-0 items-center gap-0.5 rounded-2xl border border-white/80 bg-white/95 p-1.5 shadow-lg backdrop-blur"
         >
           <a
-            v-if="props.mode !== 'dual-pane' && !props.desktop"
+            v-if="props.mode !== 'dual-pane' && !props.desktop && !embedded"
             href="/"
             class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-slate-600 transition hover:bg-brand-50 hover:text-brand-700"
             :aria-label="t('workspace.backHome')"

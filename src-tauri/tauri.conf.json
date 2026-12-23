@@ -20,7 +20,7 @@
         "minWidth": 640,
         "minHeight": 420,
         "resizable": true,
-        "fullscreen": false,
+        "fullscreen": true,
         "transparent": true,
         "decorations": false,
         "alwaysOnTop": true,

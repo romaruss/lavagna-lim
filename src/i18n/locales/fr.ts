@@ -24,6 +24,11 @@ const fr: Record<MessageKey, string> = {
   'app.closeTitle': 'Fermer le tableau blanc',
   'app.close': 'Fermer',
   'app.enterFullscreen': 'Passer en plein écran',
+  'app.webTransparencyTitle': 'Mode transparent indisponible sur le web',
+  'app.webTransparencyText':
+    'Le tableau blanc transparent fonctionne uniquement dans l’application de bureau pour Windows, Linux et macOS, où il peut afficher les applications en dessous et laisser passer les clics. Téléchargez Limee pour l’utiliser.',
+  'app.webTransparencyDownload': 'Aller à la page de téléchargement',
+  'app.webTransparencyClose': 'Fermer',
 
   'language.label': 'Langue',
   'language.selectAria': 'Choisir la langue',
@@ -362,6 +367,8 @@ const fr: Record<MessageKey, string> = {
   'stage.editTextAria': 'Modifier le texte',
   'stage.resetViewAria': 'Rétablir la vue à 100 % et centrer la feuille',
   'stage.resetViewTitle': 'Cliquer pour revenir à 100 % et centrer la feuille',
+  'stage.zoomInAria': 'Zoom avant',
+  'stage.zoomOutAria': 'Zoom arrière',
 
   'storage.invalidLesson': 'Le fichier sélectionné n’est pas un fichier de leçon valide.',
   'storage.invalidBoard':

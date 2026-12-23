@@ -29,6 +29,10 @@ export const isDesktop = (): boolean => {
   return Boolean(tauri?.core?.invoke ?? tauri?.invoke) || '__TAURI_INTERNALS__' in window;
 };
 
+export type AppMode = 'web' | 'desktop';
+
+export const getAppMode = (): AppMode => (isDesktop() ? 'desktop' : 'web');
+
 async function call<T>(cmd: string, args?: Record<string, unknown>): Promise<T | null> {
   if (!isDesktop()) return null;
   try {
@@ -75,6 +79,10 @@ export async function setAlwaysOnTop(enabled: boolean): Promise<void> {
 
 export async function toggleFullscreen(): Promise<void> {
   await call('toggle_fullscreen');
+}
+
+export async function setFullscreen(enabled: boolean): Promise<void> {
+  await call('set_fullscreen', { enabled });
 }
 
 export async function minimizeWindow(): Promise<void> {

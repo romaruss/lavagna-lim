@@ -82,6 +82,14 @@ fn toggle_fullscreen(window: tauri::WebviewWindow) -> Result<bool, String> {
     Ok(!current)
 }
 
+/// Imposta lo schermo intero senza invertirlo.
+#[tauri::command]
+fn set_fullscreen(window: tauri::WebviewWindow, enabled: bool) -> Result<(), String> {
+    window
+        .set_fullscreen(enabled)
+        .map_err(|error| error.to_string())
+}
+
 #[tauri::command]
 fn minimize_window(window: tauri::WebviewWindow) -> Result<(), String> {
     window.minimize().map_err(|error| error.to_string())
@@ -161,6 +169,7 @@ pub fn run() {
             start_dragging,
             set_always_on_top,
             toggle_fullscreen,
+            set_fullscreen,
             minimize_window,
             quit_app
         ])

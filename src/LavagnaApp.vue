@@ -1,21 +1,22 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import DualLavagna from './DualLavagna.vue';
 import LavagnaWorkspace from './LavagnaWorkspace.vue';
 import {
+  getAppMode,
   getCursorPosition,
-  isDesktop,
   minimizeWindow,
   onToggleClickThrough,
   quitApp,
   setAlwaysOnTop,
   setClickThrough,
   setClickThroughSuspended,
+  setFullscreen as setDesktopFullscreen,
   startDraggingWindow,
   toggleFullscreen as toggleDesktopFullscreen,
 } from './desktop';
-import type { DesktopPoint } from './desktop';
-import { t } from './i18n';
+import type { AppMode, DesktopPoint } from './desktop';
+import { locale, t } from './i18n';
 import './transparent.css';
 
 const props = withDefaults(
@@ -32,7 +33,13 @@ const dualMode = ref(false);
 const transparent = ref(false);
 const pipActive = ref(false);
 const pipFallback = ref(false);
-const desktop = ref(isDesktop());
+const appMode = ref<AppMode>(getAppMode());
+const desktop = computed(() => appMode.value === 'desktop');
+const embedded = ref(
+  typeof window !== 'undefined' &&
+    (window.self !== window.top || new URLSearchParams(window.location.search).has('embed')),
+);
+const webTransparencyNotice = ref(false);
 const clickThrough = ref(false);
 const alwaysOnTop = ref(true);
 let pipWindow: Window | null = null;
@@ -44,6 +51,15 @@ let clickThroughOverControls = false;
 type DocumentPip = {
   requestWindow(options: { width: number; height: number }): Promise<Window>;
 };
+
+const downloadPageUrl = computed(() => {
+  if (typeof window === 'undefined') return '/download/';
+  const base = window.location.pathname.includes('/app/')
+    ? new URL('../', window.location.href)
+    : new URL('/', window.location.origin);
+  const suffix = locale.value === 'it' ? 'download/' : `${locale.value}/download/`;
+  return new URL(suffix, base).toString();
+});
 
 function copyStyles(target: Window): void {
   const nodes = document.querySelectorAll(
@@ -131,7 +147,16 @@ function syncTransparentDocument(): void {
 }
 
 function toggleTransparent(): void {
+  if (!desktop.value) {
+    webTransparencyNotice.value = true;
+    return;
+  }
+  if (!transparent.value) void setDesktopFullscreen(true);
   transparent.value = !transparent.value;
+}
+
+function closeWebTransparencyNotice(): void {
+  webTransparencyNotice.value = false;
 }
 
 function enableTransparency(): void {
@@ -232,6 +257,7 @@ function togglePip(): void {
 
 async function attemptFullscreen(): Promise<void> {
   if (document.fullscreenElement) return;
+  if (window.self !== window.top) return;
   try {
     await document.documentElement.requestFullscreen();
   } catch {
@@ -272,10 +298,14 @@ watch(
 onMounted(() => {
   syncTransparentDocument();
   if (desktop.value) {
+    void setDesktopFullscreen(true);
     void setAlwaysOnTop(true);
     void onToggleClickThrough((enabled) => {
       clickThrough.value = enabled;
-      if (enabled) enableTransparency();
+      if (enabled) {
+        enableTransparency();
+        void setDesktopFullscreen(true);
+      }
     }).then((unlisten) => {
       unlistenClickThrough = unlisten;
     });
@@ -315,6 +345,7 @@ onBeforeUnmount(() => {
     <LavagnaWorkspace
       v-else
       :mode="props.mode"
+      :persist="!embedded"
       :transparent="transparent"
       :desktop="desktop"
       :click-through="clickThrough"
@@ -348,6 +379,50 @@ onBeforeUnmount(() => {
       class="pointer-events-none absolute left-1/2 top-4 z-[70] -translate-x-1/2 rounded-full bg-slate-900/85 px-4 py-1.5 text-[11px] font-bold text-white shadow-lg"
     >
       {{ t('app.clickThroughActive') }}
+    </div>
+
+    <div
+      v-if="webTransparencyNotice"
+      class="pointer-events-auto absolute inset-0 z-[90] flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-sm"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="web-transparency-title"
+      @click.self="closeWebTransparencyNotice"
+    >
+      <div
+        class="w-full max-w-md rounded-3xl border border-white/80 bg-white p-5 shadow-2xl sm:p-6"
+      >
+        <div
+          class="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-50 text-2xl"
+          aria-hidden="true"
+        >
+          👻
+        </div>
+        <h2 id="web-transparency-title" class="font-display text-xl font-bold text-slate-900">
+          {{ t('app.webTransparencyTitle') }}
+        </h2>
+        <p class="mt-2 text-sm leading-relaxed text-slate-600">
+          {{ t('app.webTransparencyText') }}
+        </p>
+        <div class="mt-5 flex flex-wrap items-center justify-end gap-2">
+          <button
+            type="button"
+            class="min-h-10 rounded-xl bg-slate-100 px-4 text-sm font-bold text-slate-600 transition hover:bg-slate-200"
+            @click="closeWebTransparencyNotice"
+          >
+            {{ t('app.webTransparencyClose') }}
+          </button>
+          <a
+            :href="downloadPageUrl"
+            class="inline-flex min-h-10 items-center justify-center rounded-xl bg-brand-600 px-4 text-sm font-bold text-white transition hover:bg-brand-700"
+            target="_blank"
+            rel="noopener noreferrer"
+            @click="closeWebTransparencyNotice"
+          >
+            {{ t('app.webTransparencyDownload') }}
+          </a>
+        </div>
+      </div>
     </div>
   </div>
 </template>

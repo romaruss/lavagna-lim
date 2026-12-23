@@ -21,6 +21,11 @@ const it = {
   'app.closeTitle': 'Chiudi la lavagna',
   'app.close': 'Chiudi',
   'app.enterFullscreen': 'Attiva schermo intero',
+  'app.webTransparencyTitle': 'Modalità trasparente non disponibile nella versione web',
+  'app.webTransparencyText':
+    'La lavagna trasparente funziona solo nell’app desktop per Windows, Linux e macOS, dove può mostrare le applicazioni sottostanti e lasciare passare i clic. Scarica Limee per usarla.',
+  'app.webTransparencyDownload': 'Vai alla pagina dei download',
+  'app.webTransparencyClose': 'Chiudi',
 
   'language.label': 'Lingua',
   'language.selectAria': 'Seleziona lingua',
@@ -357,6 +362,8 @@ const it = {
   'stage.editTextAria': 'Modifica testo',
   'stage.resetViewAria': 'Ripristina vista 100% e centra il foglio',
   'stage.resetViewTitle': 'Clic per tornare al 100% e centrare il foglio',
+  'stage.zoomInAria': 'Aumenta lo zoom',
+  'stage.zoomOutAria': 'Riduci lo zoom',
 
   'storage.invalidLesson': 'Il file selezionato non è un file di lezione valido.',
   'storage.invalidBoard': 'Il file selezionato non contiene una lavagna valida.',

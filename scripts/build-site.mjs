@@ -9,6 +9,7 @@ const siteDir = resolve(root, 'site');
 const outDir = resolve(root, 'site-dist');
 const appDist = resolve(root, 'dist');
 const template = await readFile(resolve(siteDir, 'template.html'), 'utf8');
+const downloadTemplate = await readFile(resolve(siteDir, 'download.html'), 'utf8');
 
 const icons = {
   pen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4.2-1 9.6-9.6a2.1 2.1 0 0 0-3-3L5.2 16 4 20Z"/><path d="M13.5 6.5l4 4"/></svg>',
@@ -46,9 +47,10 @@ function flatten(value, prefix = '', out = {}) {
   return out;
 }
 
-function renderLanguageLinks(locale, prefix) {
+function renderLanguageLinks(locale, prefix, subpath = '') {
   return LOCALES.map((item) => {
-    const href = item.code === DEFAULT_LOCALE ? prefix : `${prefix}${item.path}`;
+    const base = item.code === DEFAULT_LOCALE ? prefix : `${prefix}${item.path}`;
+    const href = `${base}${subpath}`;
     const current = item.code === locale.code ? ' aria-current="page"' : '';
     return `<a href="${href}" hreflang="${item.code}" lang="${item.code}" title="${escapeHtml(item.label)}"${current}>${item.short}</a>`;
   }).join('\n            ');
@@ -66,12 +68,12 @@ function renderFeatures(content) {
     .join('\n            ');
 }
 
-function renderDownloads(content, prefix) {
+function renderDownloads(content, prefix, downloadHref) {
   const platforms = [
     { key: 'web', icon: 'web', href: `${prefix}app/`, external: false },
-    { key: 'windows', icon: 'windows', href: SITE.releases, external: true },
-    { key: 'linux', icon: 'linux', href: SITE.releases, external: true },
-    { key: 'macos', icon: 'macos', href: SITE.releases, external: true },
+    { key: 'windows', icon: 'windows', href: `${downloadHref}#windows`, external: false },
+    { key: 'linux', icon: 'linux', href: `${downloadHref}#linux`, external: false },
+    { key: 'macos', icon: 'macos', href: `${downloadHref}#macos`, external: false },
   ];
 
   return platforms
@@ -83,8 +85,44 @@ function renderDownloads(content, prefix) {
               <h3>${escapeHtml(item.title)}</h3>
               <p>${escapeHtml(item.text)}</p>
               <p class="card-meta">${escapeHtml(item.meta)}</p>
-              <a class="button small ${key === 'web' ? 'primary' : 'secondary'}" href="${href}" data-platform="${key}"${externalAttrs}>${escapeHtml(item.cta)}</a>
+              <a class="button small ${key === 'web' ? 'primary' : 'secondary'}" href="${href}" data-platform-link="${key}"${externalAttrs}>${escapeHtml(item.cta)}</a>
             </article>`;
+    })
+    .join('\n            ');
+}
+
+function renderPlatforms(content) {
+  const platforms = [
+    { key: 'windows', icon: 'windows' },
+    { key: 'linux', icon: 'linux' },
+    { key: 'macos', icon: 'macos' },
+  ];
+  const labels = content.downloadPage;
+
+  return platforms
+    .map(({ key, icon }) => {
+      const item = content.download[key];
+      return `<article class="download-card download-platform" id="${key}" data-platform-card="${key}">
+                <div class="platform-head">
+                  <div class="card-icon" aria-hidden="true">${icons[icon] ?? ''}</div>
+                  <div>
+                    <h2>${escapeHtml(item.title)}</h2>
+                    <p>${escapeHtml(item.text)}</p>
+                    <p class="card-meta">${escapeHtml(item.meta)}</p>
+                  </div>
+                </div>
+                <div
+                  class="asset-list"
+                  data-platform-assets="${key}"
+                  data-loading-label="${escapeHtml(labels.loading)}"
+                  data-empty-label="${escapeHtml(labels.noAssets)}"
+                >
+                  <p class="asset-placeholder">${escapeHtml(labels.loading)}</p>
+                </div>
+                <a class="button secondary small" href="${SITE.releases}" target="_blank" rel="noopener noreferrer">
+                  ${escapeHtml(labels.fallback)}
+                </a>
+              </article>`;
     })
     .join('\n            ');
 }
@@ -104,27 +142,9 @@ function renderJsonLd(content) {
   return JSON.stringify(payload).replaceAll('<', '\\u003c');
 }
 
-function renderPage(content, locale) {
-  const prefix = locale.code === DEFAULT_LOCALE ? './' : '../';
-  const vars = flatten(content);
-  Object.assign(vars, {
-    lang: locale.code,
-    root: prefix,
-    github: SITE.github,
-    releases: SITE.releases,
-    sponsor: SITE.sponsor,
-    heroBadges: content.hero.badges
-      .map((badge) => `<li>${escapeHtml(badge)}</li>`)
-      .join('\n              '),
-    featuresHtml: renderFeatures(content),
-    downloadsHtml: renderDownloads(content, prefix),
-    languageLinks: renderLanguageLinks(locale, prefix),
-    iconTech: icons.tech,
-    jsonLd: renderJsonLd(content),
-  });
-
+function fillTemplate(source, vars) {
   const missing = new Set();
-  const html = template.replace(/\{\{([\w.]+)\}\}/g, (_match, key) => {
+  const html = source.replace(/\{\{([\w.]+)\}\}/g, (_match, key) => {
     if (key in vars) return vars[key];
     missing.add(key);
     return '';
@@ -133,6 +153,49 @@ function renderPage(content, locale) {
     throw new Error(`Missing site translations: ${[...missing].join(', ')}`);
   }
   return html;
+}
+
+function renderPage(content, locale) {
+  const prefix = locale.code === DEFAULT_LOCALE ? './' : '../';
+  const downloadHref = './download/';
+  const vars = flatten(content);
+  Object.assign(vars, {
+    lang: locale.code,
+    root: prefix,
+    home: './',
+    downloadHref,
+    github: SITE.github,
+    releases: SITE.releases,
+    sponsor: SITE.sponsor,
+    heroBadges: content.hero.badges
+      .map((badge) => `<li>${escapeHtml(badge)}</li>`)
+      .join('\n              '),
+    featuresHtml: renderFeatures(content),
+    downloadsHtml: renderDownloads(content, prefix, downloadHref),
+    languageLinks: renderLanguageLinks(locale, prefix),
+    iconTech: icons.tech,
+    jsonLd: renderJsonLd(content),
+  });
+  return fillTemplate(template, vars);
+}
+
+function renderDownloadPage(content, locale) {
+  const root = '../../';
+  const vars = flatten(content);
+  Object.assign(vars, {
+    lang: locale.code,
+    root,
+    home: '../',
+    downloadHref: './',
+    github: SITE.github,
+    releases: SITE.releases,
+    sponsor: SITE.sponsor,
+    languageLinks: renderLanguageLinks(locale, root, 'download/'),
+    platformsHtml: renderPlatforms(content),
+    iconWeb: icons.web,
+    jsonLd: renderJsonLd(content),
+  });
+  return fillTemplate(downloadTemplate, vars);
 }
 
 await rm(outDir, { recursive: true, force: true });
@@ -151,7 +214,9 @@ for (const locale of LOCALES) {
   const content = CONTENT[locale.code];
   if (!content) throw new Error(`Missing content for locale ${locale.code}`);
   const targetDir = locale.code === DEFAULT_LOCALE ? outDir : resolve(outDir, locale.code);
-  await mkdir(targetDir, { recursive: true });
+  const downloadDir = resolve(targetDir, 'download');
+  await mkdir(downloadDir, { recursive: true });
   await writeFile(resolve(targetDir, 'index.html'), renderPage(content, locale));
+  await writeFile(resolve(downloadDir, 'index.html'), renderDownloadPage(content, locale));
   console.log(`Built ${locale.code} -> ${targetDir}`);
 }
