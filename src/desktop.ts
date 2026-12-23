@@ -25,6 +25,8 @@ function getTauri(): TauriGlobal | null {
  */
 export const isDesktop = (): boolean => {
   if (typeof window === 'undefined') return false;
+  const mobileShell = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  if (mobileShell) return false;
   const tauri = getTauri();
   return Boolean(tauri?.core?.invoke ?? tauri?.invoke) || '__TAURI_INTERNALS__' in window;
 };
