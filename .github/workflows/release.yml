@@ -42,7 +42,7 @@ jobs:
         include:
           - platform: windows-latest
           - platform: ubuntu-22.04
-          - platform: macos-latest
+          - platform: macos-15-intel
     runs-on: ${{ matrix.platform }}
     steps:
       - uses: actions/checkout@v7
