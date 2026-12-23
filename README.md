@@ -131,12 +131,12 @@ The landing and download pages read the latest GitHub Release from the browser (
 
 ## Releases
 
-Current release: **v2.0.0**.
+Current release: **v2.0.1**.
 
 ```sh
-npm run version:set -- 2.0.0
-git commit -am "Release v2.0.0"
-git tag v2.0.0
+npm run version:set -- 2.0.1
+git commit -am "Release v2.0.1"
+git tag v2.0.1
 git push origin main --follow-tags
 ```
 
