@@ -226,6 +226,10 @@ const en: Record<MessageKey, string> = {
   'geometry.setsquare45': '45°',
   'geometry.rulerCm': 'cm',
   'geometry.rulerInch': 'inches',
+  'geometry.optionsAria': 'Options for {name}',
+  'geometry.compassPencil': 'Compass pencil',
+  'geometry.compassPencilLift': 'Lift pencil',
+  'geometry.compassPencilLower': 'Lower pencil',
 
   'classTools.curtainAria': 'Curtain height',
   'classTools.curtainDrag': 'Drag to cover or reveal',

@@ -84,6 +84,7 @@ export interface GeometryInstrument {
   protractorMode: ProtractorMode;
   setsquareAngle: SetsquareAngle;
   rulerUnit: RulerUnit;
+  pencilDown?: boolean;
 }
 
 export interface WhiteboardPage {

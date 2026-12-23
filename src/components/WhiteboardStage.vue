@@ -17,6 +17,7 @@ import {
   findTopInstrumentAt,
   findTopObjectAt,
   getObjectBounds,
+  getInstrumentHandles,
   getPageContentBounds,
   getProtractorGeometry,
   normalizeBounds,
@@ -161,6 +162,7 @@ interface CompassDrawInteraction {
   lastPointerAngle: number;
   sweep: number;
   drawnSweep: number;
+  pencilDown: boolean;
 }
 
 interface CompassArmInteraction {
@@ -176,6 +178,7 @@ interface CompassArmInteraction {
   sweep: number;
   drawnSweep: number;
   mode: 'undecided' | 'opening' | 'draw';
+  pencilDown: boolean;
 }
 
 type CompassInteraction = CompassDrawInteraction | CompassArmInteraction;
@@ -222,6 +225,7 @@ const viewport = reactive<Viewport>({ x: 0, y: 0, scale: 1 });
 const panning = ref(false);
 const textEditing = ref<TextEditing | null>(null);
 const hoverInstrument = ref<{ id: string; part: InstrumentPart } | null>(null);
+const optionsInstrumentId = ref<string | null>(null);
 
 let initialized = false;
 let rafId = 0;
@@ -302,6 +306,107 @@ const textEditorStyle = computed(() => {
 
 function clamp(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, value));
+}
+
+const geometryOptionsInstrument = computed(() => {
+  const instrument = store.selectedInstrument;
+  if (!instrument) return null;
+  if (
+    instrument.kind === 'ruler' ||
+    instrument.kind === 'protractor' ||
+    instrument.kind === 'setsquare'
+  ) {
+    return instrument;
+  }
+  return null;
+});
+
+const geometryOptionsLabel = computed(() => {
+  switch (geometryOptionsInstrument.value?.kind) {
+    case 'ruler':
+      return t('geometry.ruler');
+    case 'protractor':
+      return t('geometry.protractor');
+    case 'setsquare':
+      return t('geometry.setsquare');
+    default:
+      return '';
+  }
+});
+
+const geometryOptionsButton = computed(() => {
+  const instrument = geometryOptionsInstrument.value;
+  if (!instrument) return null;
+  const close = worldToScreen(getInstrumentHandles(instrument).close, viewport);
+  return {
+    x: clamp(close.x + 34, 20, Math.max(20, stageWidth.value - 20)),
+    y: clamp(close.y, 20, Math.max(20, stageHeight.value - 20)),
+  };
+});
+
+const geometryOptionsPopover = computed(() => {
+  const anchor = geometryOptionsButton.value;
+  if (!anchor) return {} as Record<string, string>;
+  const left = clamp(anchor.x - 196, 8, Math.max(8, stageWidth.value - 232));
+  const placeAbove = anchor.y > stageHeight.value - 88;
+  return {
+    left: `${left}px`,
+    top: placeAbove ? `${Math.max(8, anchor.y - 20)}px` : `${anchor.y + 20}px`,
+    transform: placeAbove ? 'translateY(-100%)' : 'none',
+  } as Record<string, string>;
+});
+
+const selectedCompass = computed(() => {
+  const instrument = store.selectedInstrument;
+  return instrument?.kind === 'compass' ? instrument : null;
+});
+
+const compassPencilDown = computed(() => selectedCompass.value?.pencilDown !== false);
+
+const compassPencilButton = computed(() => {
+  const instrument = selectedCompass.value;
+  if (!instrument) return null;
+  const handles = getInstrumentHandles(instrument);
+  const tip = worldToScreen(handles.opening ?? handles.scale, viewport);
+  const center = worldToScreen({ x: instrument.x, y: instrument.y }, viewport);
+  const dx = tip.x - center.x;
+  const dy = tip.y - center.y;
+  const length = Math.hypot(dx, dy) || 1;
+  return {
+    x: clamp(
+      tip.x + (dx / length) * 26,
+      20,
+      Math.max(20, stageWidth.value - 20),
+    ),
+    y: clamp(
+      tip.y + (dy / length) * 26,
+      20,
+      Math.max(20, stageHeight.value - 20),
+    ),
+  };
+});
+
+function toggleGeometryOptions(): void {
+  const instrument = geometryOptionsInstrument.value;
+  if (!instrument) return;
+  optionsInstrumentId.value =
+    optionsInstrumentId.value === instrument.id ? null : instrument.id;
+}
+
+function updateGeometryOption(patch: Partial<GeometryInstrument>): void {
+  const instrument = geometryOptionsInstrument.value;
+  if (!instrument) return;
+  store.updateInstrument(instrument.id, patch, true);
+}
+
+function toggleCompassPencil(): void {
+  const instrument = store.selectedInstrument;
+  if (!instrument || instrument.kind !== 'compass') return;
+  store.updateInstrument(
+    instrument.id,
+    { pencilDown: instrument.pencilDown === false },
+    true,
+  );
 }
 
 function requestRender(): void {
@@ -686,6 +791,7 @@ function ensureCompassDraft(interaction: CompassInteraction): void {
 }
 
 function appendCompassArc(interaction: CompassInteraction, targetSweep: number): void {
+  if (!interaction.pencilDown) return;
   ensureCompassDraft(interaction);
   if (!draftStroke) return;
   const delta = targetSweep - interaction.drawnSweep;
@@ -839,6 +945,7 @@ function cancelTextEditing(): void {
 
 function onPointerDown(event: PointerEvent): void {
   if (event.pointerType === 'mouse' && event.button !== 0 && event.button !== 1) return;
+  optionsInstrumentId.value = null;
   const screen = getStagePoint(event);
   const forcePan = event.pointerType === 'mouse' && event.button === 1;
 
@@ -912,9 +1019,10 @@ function onPointerDown(event: PointerEvent): void {
         if (
           instrument.kind === 'compass' &&
           store.activeTool === 'compass' &&
-          (part === 'rotate' || part === 'scale' || part === 'opening')
+          (part === 'rotate' || part === 'opening')
         ) {
           const source = { ...instrument };
+          const pencilDown = source.pencilDown !== false;
           const pivot = { x: source.x, y: source.y };
           const radius = Math.max(24, source.opening);
           const startArcPoint = {
@@ -935,16 +1043,19 @@ function onPointerDown(event: PointerEvent): void {
               lastPointerAngle: pointerAngle,
               sweep: 0,
               drawnSweep: 0,
+              pencilDown,
             };
-            draftStroke = {
-              id: 'draft-stroke',
-              type: 'stroke',
-              tool: 'pen',
-              points: [startArcPoint],
-              color: store.settings.penColor,
-              width: store.settings.penWidth,
-              opacity: 1,
-            };
+            draftStroke = pencilDown
+              ? {
+                  id: 'draft-stroke',
+                  type: 'stroke',
+                  tool: 'pen',
+                  points: [startArcPoint],
+                  color: store.settings.penColor,
+                  width: store.settings.penWidth,
+                  opacity: 1,
+                }
+              : null;
           } else {
             interaction = {
               kind: 'compass-arm',
@@ -958,7 +1069,8 @@ function onPointerDown(event: PointerEvent): void {
               lastPointerAngle: pointerAngle,
               sweep: 0,
               drawnSweep: 0,
-              mode: 'undecided',
+              mode: pencilDown ? 'undecided' : 'opening',
+              pencilDown,
             };
           }
           hoverInstrument.value = { id: instrument.id, part };
@@ -1418,7 +1530,9 @@ function onPointerMove(event: PointerEvent): void {
       store.updateInstrument(interaction.instrumentId, {
         rotation: interaction.startRotation + interaction.sweep,
       });
-      appendCompassArc(interaction, interaction.sweep);
+      if (interaction.pencilDown) {
+        appendCompassArc(interaction, interaction.sweep);
+      }
       requestRender();
       return;
     }
@@ -1448,7 +1562,9 @@ function onPointerMove(event: PointerEvent): void {
         store.updateInstrument(interaction.instrumentId, {
           rotation: interaction.startInstrument.rotation + interaction.sweep,
         });
-        appendCompassArc(interaction, interaction.sweep);
+        if (interaction.pencilDown) {
+          appendCompassArc(interaction, interaction.sweep);
+        }
       }
       requestRender();
       return;
@@ -1568,6 +1684,12 @@ watch(
   },
 );
 watch(
+  () => store.selectedInstrumentId,
+  () => {
+    optionsInstrumentId.value = null;
+  },
+);
+watch(
   () => store.activePage,
   (page) => {
     requestRender();
@@ -1650,6 +1772,187 @@ defineExpose({
     @contextmenu.prevent
   >
     <canvas ref="canvasRef" class="absolute inset-0 h-full w-full" />
+
+    <button
+      v-if="geometryOptionsButton && geometryOptionsInstrument"
+      type="button"
+      class="pointer-events-auto absolute z-30 flex h-7 w-7 -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-slate-200 bg-white/95 text-slate-600 shadow-lg backdrop-blur transition hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700"
+      :class="
+        optionsInstrumentId === geometryOptionsInstrument.id
+          ? 'border-brand-400 bg-brand-50 text-brand-700'
+          : ''
+      "
+      :style="{
+        left: `${geometryOptionsButton.x}px`,
+        top: `${geometryOptionsButton.y}px`,
+      }"
+      :aria-label="t('geometry.optionsAria', { name: geometryOptionsLabel })"
+      :title="t('geometry.optionsAria', { name: geometryOptionsLabel })"
+      aria-haspopup="true"
+      :aria-expanded="optionsInstrumentId === geometryOptionsInstrument.id"
+      @pointerdown.stop
+      @mousedown.stop
+      @dblclick.stop
+      @wheel.stop
+      @click.stop="toggleGeometryOptions"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        class="h-4 w-4"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h9M17 17h3" />
+        <circle cx="15" cy="7" r="2" />
+        <circle cx="9" cy="12" r="2" />
+        <circle cx="15" cy="17" r="2" />
+      </svg>
+    </button>
+
+    <div
+      v-if="geometryOptionsInstrument && optionsInstrumentId === geometryOptionsInstrument.id"
+      class="pointer-events-auto absolute z-40 flex w-max max-w-[232px] flex-wrap items-center gap-1 rounded-2xl border border-white/80 bg-white/95 p-1.5 shadow-2xl backdrop-blur"
+      :style="geometryOptionsPopover"
+      role="group"
+      :aria-label="t('geometry.optionsAria', { name: geometryOptionsLabel })"
+      @pointerdown.stop
+      @mousedown.stop
+      @dblclick.stop
+      @wheel.stop
+    >
+      <template v-if="geometryOptionsInstrument.kind === 'protractor'">
+        <button
+          type="button"
+          class="min-h-8 cursor-pointer rounded-xl border px-2 text-[10px] font-bold transition"
+          :class="
+            geometryOptionsInstrument.protractorMode === 'half'
+              ? 'border-brand-500 bg-brand-50 text-brand-700'
+              : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+          "
+          @click.stop="updateGeometryOption({ protractorMode: 'half' })"
+        >
+          {{ t('geometry.protractorHalf') }}
+        </button>
+        <button
+          type="button"
+          class="min-h-8 cursor-pointer rounded-xl border px-2 text-[10px] font-bold transition"
+          :class="
+            geometryOptionsInstrument.protractorMode === 'full'
+              ? 'border-brand-500 bg-brand-50 text-brand-700'
+              : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+          "
+          @click.stop="updateGeometryOption({ protractorMode: 'full' })"
+        >
+          {{ t('geometry.protractorFull') }}
+        </button>
+      </template>
+      <template v-else-if="geometryOptionsInstrument.kind === 'setsquare'">
+        <button
+          type="button"
+          class="min-h-8 cursor-pointer rounded-xl border px-2 text-[10px] font-bold transition"
+          :class="
+            geometryOptionsInstrument.setsquareAngle === '30'
+              ? 'border-brand-500 bg-brand-50 text-brand-700'
+              : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+          "
+          @click.stop="updateGeometryOption({ setsquareAngle: '30' })"
+        >
+          {{ t('geometry.setsquare30') }}
+        </button>
+        <button
+          type="button"
+          class="min-h-8 cursor-pointer rounded-xl border px-2 text-[10px] font-bold transition"
+          :class="
+            geometryOptionsInstrument.setsquareAngle === '45'
+              ? 'border-brand-500 bg-brand-50 text-brand-700'
+              : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+          "
+          @click.stop="updateGeometryOption({ setsquareAngle: '45' })"
+        >
+          {{ t('geometry.setsquare45') }}
+        </button>
+      </template>
+      <template v-else-if="geometryOptionsInstrument.kind === 'ruler'">
+        <button
+          type="button"
+          class="min-h-8 cursor-pointer rounded-xl border px-2 text-[10px] font-bold transition"
+          :class="
+            geometryOptionsInstrument.rulerUnit === 'cm'
+              ? 'border-brand-500 bg-brand-50 text-brand-700'
+              : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+          "
+          @click.stop="updateGeometryOption({ rulerUnit: 'cm' })"
+        >
+          {{ t('geometry.rulerCm') }}
+        </button>
+        <button
+          type="button"
+          class="min-h-8 cursor-pointer rounded-xl border px-2 text-[10px] font-bold transition"
+          :class="
+            geometryOptionsInstrument.rulerUnit === 'inch'
+              ? 'border-brand-500 bg-brand-50 text-brand-700'
+              : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+          "
+          @click.stop="updateGeometryOption({ rulerUnit: 'inch' })"
+        >
+          {{ t('geometry.rulerInch') }}
+        </button>
+      </template>
+    </div>
+
+    <button
+      v-if="compassPencilButton && selectedCompass"
+      type="button"
+      class="pointer-events-auto absolute z-30 flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border shadow-lg backdrop-blur transition"
+      :class="
+        compassPencilDown
+          ? 'border-orange-300 bg-orange-50 text-orange-700'
+          : 'border-slate-300 bg-white/95 text-slate-500 hover:border-brand-300 hover:text-brand-700'
+      "
+      :style="{
+        left: `${compassPencilButton.x}px`,
+        top: `${compassPencilButton.y}px`,
+      }"
+      :aria-label="t('geometry.compassPencil')"
+      :aria-pressed="compassPencilDown"
+      :title="
+        t(
+          compassPencilDown
+            ? 'geometry.compassPencilLift'
+            : 'geometry.compassPencilLower',
+        )
+      "
+      @pointerdown.stop
+      @mousedown.stop
+      @dblclick.stop
+      @wheel.stop
+      @click.stop="toggleCompassPencil"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        class="h-4 w-4"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M12 20h9" />
+        <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+      </svg>
+      <span
+        class="absolute -right-1 -top-1 flex h-3.5 w-3.5 items-center justify-center rounded-full text-[9px] font-black leading-none text-white shadow"
+        :class="compassPencilDown ? 'bg-orange-500' : 'bg-slate-400'"
+        aria-hidden="true"
+      >
+        {{ compassPencilDown ? '↑' : '↓' }}
+      </span>
+    </button>
 
     <textarea
       v-if="textEditing"

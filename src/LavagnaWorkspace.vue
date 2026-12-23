@@ -949,12 +949,25 @@ onBeforeUnmount(() => {
           </button>
           <button
             type="button"
-            class="flex h-11 w-9 items-center justify-center rounded-xl text-xl font-bold text-brand-700 transition hover:bg-brand-50"
+            class="flex h-11 w-9 items-center justify-center rounded-xl text-brand-700 transition hover:bg-brand-50"
             :aria-label="t('workspace.addPage')"
             :title="t('workspace.addPage')"
             @click="store.addPage()"
           >
-            +
+            <svg
+              viewBox="0 0 24 24"
+              class="h-5 w-5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
+              <path d="M14 3v5h5" />
+              <path d="M12 12v6M9 15h6" />
+            </svg>
           </button>
           <template v-if="props.desktop">
             <span class="mx-0.5 h-8 w-px bg-slate-200" aria-hidden="true" />

@@ -13,7 +13,6 @@ import {
   TEXT_SIZES,
 } from '../constants';
 import type {
-  GeometryInstrument,
   GeometryInstrumentKind,
   ShapeKind,
   StrokeObject,
@@ -101,14 +100,6 @@ function addGeometryInstrument(kind: GeometryInstrumentKind): void {
 
 function selectGeometryTool(kind: GeometryInstrumentKind): void {
   store.setActiveTool(kind);
-}
-
-const selectedGeometry = computed(() => store.selectedInstrument);
-
-function setGeometryVariant(patch: Partial<GeometryInstrument>): void {
-  const instrument = store.selectedInstrument;
-  if (!instrument) return;
-  store.updateInstrument(instrument.id, patch, true);
 }
 
 function setTextFont(font: TextFont): void {
@@ -233,6 +224,7 @@ function convertToTypedText(): void {
         {{ panelTitle }}
       </h2>
       <button
+        v-if="panel !== 'geometry'"
         type="button"
         class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-base font-bold text-slate-500 transition hover:bg-slate-100"
         :class="advanced ? 'bg-brand-100 text-brand-700' : ''"
@@ -698,101 +690,6 @@ function convertToTypedText(): void {
             ×
           </button>
         </div>
-      </div>
-      <div
-        v-if="advanced"
-        class="flex max-w-72 shrink-0 flex-wrap items-center gap-1.5 border-l border-slate-200 pl-2"
-      >
-        <template v-if="selectedGeometry?.kind === 'protractor'">
-          <span class="text-[10px] font-bold uppercase tracking-wide text-slate-500">
-            {{ t('geometry.protractor') }}
-          </span>
-          <button
-            type="button"
-            class="min-h-8 rounded-xl border px-2 text-[10px] font-bold transition"
-            :class="
-              selectedGeometry.protractorMode === 'half'
-                ? 'border-brand-500 bg-brand-50 text-brand-700'
-                : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
-            "
-            @click="setGeometryVariant({ protractorMode: 'half' })"
-          >
-            {{ t('geometry.protractorHalf') }}
-          </button>
-          <button
-            type="button"
-            class="min-h-8 rounded-xl border px-2 text-[10px] font-bold transition"
-            :class="
-              selectedGeometry.protractorMode === 'full'
-                ? 'border-brand-500 bg-brand-50 text-brand-700'
-                : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
-            "
-            @click="setGeometryVariant({ protractorMode: 'full' })"
-          >
-            {{ t('geometry.protractorFull') }}
-          </button>
-        </template>
-        <template v-else-if="selectedGeometry?.kind === 'setsquare'">
-          <span class="text-[10px] font-bold uppercase tracking-wide text-slate-500">
-            {{ t('geometry.setsquare') }}
-          </span>
-          <button
-            type="button"
-            class="min-h-8 rounded-xl border px-2 text-[10px] font-bold transition"
-            :class="
-              selectedGeometry.setsquareAngle === '30'
-                ? 'border-brand-500 bg-brand-50 text-brand-700'
-                : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
-            "
-            @click="setGeometryVariant({ setsquareAngle: '30' })"
-          >
-            {{ t('geometry.setsquare30') }}
-          </button>
-          <button
-            type="button"
-            class="min-h-8 rounded-xl border px-2 text-[10px] font-bold transition"
-            :class="
-              selectedGeometry.setsquareAngle === '45'
-                ? 'border-brand-500 bg-brand-50 text-brand-700'
-                : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
-            "
-            @click="setGeometryVariant({ setsquareAngle: '45' })"
-          >
-            {{ t('geometry.setsquare45') }}
-          </button>
-        </template>
-        <template v-else-if="selectedGeometry?.kind === 'ruler'">
-          <span class="text-[10px] font-bold uppercase tracking-wide text-slate-500">
-            {{ t('geometry.ruler') }}
-          </span>
-          <button
-            type="button"
-            class="min-h-8 rounded-xl border px-2 text-[10px] font-bold transition"
-            :class="
-              selectedGeometry.rulerUnit === 'cm'
-                ? 'border-brand-500 bg-brand-50 text-brand-700'
-                : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
-            "
-            @click="setGeometryVariant({ rulerUnit: 'cm' })"
-          >
-            {{ t('geometry.rulerCm') }}
-          </button>
-          <button
-            type="button"
-            class="min-h-8 rounded-xl border px-2 text-[10px] font-bold transition"
-            :class="
-              selectedGeometry.rulerUnit === 'inch'
-                ? 'border-brand-500 bg-brand-50 text-brand-700'
-                : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
-            "
-            @click="setGeometryVariant({ rulerUnit: 'inch' })"
-          >
-            {{ t('geometry.rulerInch') }}
-          </button>
-        </template>
-        <p v-else class="max-w-64 whitespace-normal text-[10px] leading-tight text-slate-500">
-          {{ t('options.geometryHint') }}
-        </p>
       </div>
     </template>
   </div>

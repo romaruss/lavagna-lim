@@ -230,6 +230,10 @@ const fr: Record<MessageKey, string> = {
   'geometry.setsquare45': '45°',
   'geometry.rulerCm': 'cm',
   'geometry.rulerInch': 'pouces',
+  'geometry.optionsAria': 'Options pour {name}',
+  'geometry.compassPencil': 'Crayon du compas',
+  'geometry.compassPencilLift': 'Lever le crayon',
+  'geometry.compassPencilLower': 'Abaisser le crayon',
 
   'classTools.curtainAria': 'Hauteur du rideau',
   'classTools.curtainDrag': 'Faire glisser pour couvrir ou découvrir',

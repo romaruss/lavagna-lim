@@ -209,6 +209,9 @@ function togglePanel(panel: PanelId): void {
 
 function isToolActive(tool: (typeof toolButtons)[number]): boolean {
   if (tool.id === 'mouse' && props.desktop) return props.clickThrough;
+  if (tool.id === 'ruler') {
+    return openPanel.value === 'geometry' || store.activeTool === 'ruler';
+  }
   return store.activeTool === tool.id;
 }
 
@@ -217,6 +220,10 @@ function onToolClick(tool: (typeof toolButtons)[number]): void {
     openPanel.value = null;
     menuOpen.value = false;
     emit('toggle-click-through');
+    return;
+  }
+  if (tool.id === 'ruler') {
+    togglePanel('geometry');
     return;
   }
   selectTool(tool.id, tool.panel);
@@ -229,9 +236,7 @@ function selectTool(tool: ToolId, panel?: PanelId): void {
     void nextTick(clampDock);
     return;
   }
-  if (tool === 'ruler' && store.activeTool !== 'ruler' && store.instruments.length === 0) {
-    store.addInstrument('ruler');
-  } else if (store.activeTool !== tool) {
+  if (store.activeTool !== tool) {
     store.setActiveTool(tool);
   }
   if (panel) {

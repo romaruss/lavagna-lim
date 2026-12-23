@@ -229,6 +229,10 @@ const de: Record<MessageKey, string> = {
   'geometry.setsquare45': '45°',
   'geometry.rulerCm': 'cm',
   'geometry.rulerInch': 'Zoll',
+  'geometry.optionsAria': 'Optionen für {name}',
+  'geometry.compassPencil': 'Zirkelstift',
+  'geometry.compassPencilLift': 'Stift anheben',
+  'geometry.compassPencilLower': 'Stift absenken',
 
   'classTools.curtainAria': 'Vorhanghöhe',
   'classTools.curtainDrag': 'Zum Abdecken oder Aufdecken ziehen',

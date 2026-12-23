@@ -225,6 +225,10 @@ const it = {
   'geometry.setsquare45': '45°',
   'geometry.rulerCm': 'cm',
   'geometry.rulerInch': 'pollici',
+  'geometry.optionsAria': 'Opzioni per {name}',
+  'geometry.compassPencil': 'Matita del compasso',
+  'geometry.compassPencilLift': 'Alza la matita',
+  'geometry.compassPencilLower': 'Abbassa la matita',
 
   'classTools.curtainAria': 'Altezza tendina',
   'classTools.curtainDrag': 'Trascina per coprire o scoprire',

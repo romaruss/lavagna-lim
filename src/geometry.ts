@@ -727,26 +727,44 @@ export function getSetsquareGeometry(instrument: GeometryInstrument): {
   top: number;
   bottom: number;
   vertices: Point[];
+  innerVertices: Point[];
 } {
   const scale = Math.max(0.35, instrument.scale);
   const left = -150 * scale;
   const right = 160 * scale;
   const bottom = 160 * scale;
-  const height =
-    instrument.setsquareAngle === '30'
-      ? Math.abs(right - left) * Math.tan(Math.PI / 6)
-      : 300 * scale;
+  const width = right - left;
+  const angle = instrument.setsquareAngle === '30' ? Math.PI / 6 : Math.PI / 4;
+  const height = width * Math.tan(angle);
   const top = bottom - height;
+  const vertices = [
+    { x: left, y: top },
+    { x: left, y: bottom },
+    { x: right, y: bottom },
+  ];
+  const inset = 40 * scale;
+  const hypotenuse = Math.hypot(width, height);
+  const innerVertices = [
+    {
+      x: left + inset,
+      y: top + (inset * (height + hypotenuse)) / width,
+    },
+    {
+      x: left + inset,
+      y: bottom - inset,
+    },
+    {
+      x: right - (inset * (hypotenuse + width)) / height,
+      y: bottom - inset,
+    },
+  ];
   return {
     left,
     right,
     top,
     bottom,
-    vertices: [
-      { x: left, y: top },
-      { x: left, y: bottom },
-      { x: right, y: bottom },
-    ],
+    vertices,
+    innerVertices,
   };
 }
 
@@ -775,7 +793,7 @@ export function getInstrumentHandles(instrument: GeometryInstrument): Instrument
     return {
       rotate: instrumentLocalToWorld(instrument, { x: 0, y: hingeY - 34 }),
       opening: instrumentLocalToWorld(instrument, { x: instrument.opening, y: 0 }),
-      scale: instrumentLocalToWorld(instrument, { x: instrument.opening, y: 0 }),
+      scale: instrumentLocalToWorld(instrument, { x: 0, y: 0 }),
       close: instrumentLocalToWorld(instrument, { x: -42, y: hingeY - 34 }),
     };
   }
@@ -910,6 +928,9 @@ export function instrumentHitTest(
   const handles = getInstrumentHandles(instrument);
   const handleRadius = 18 + padding;
   if (distance(point, handles.close) <= handleRadius) return 'close';
+  if (instrument.kind === 'compass' && distance(point, handles.scale) <= handleRadius) {
+    return 'body';
+  }
   if (handles.opening && distance(point, handles.opening) <= handleRadius) return 'opening';
   if (distance(point, handles.scale) <= handleRadius) return 'scale';
   if (distance(point, handles.rotate) <= handleRadius) return 'rotate';

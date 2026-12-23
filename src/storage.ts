@@ -157,6 +157,7 @@ function normalizeInstrument(raw: unknown): GeometryInstrument | null {
   const protractorMode: ProtractorMode = raw.protractorMode === 'full' ? 'full' : 'half';
   const setsquareAngle: SetsquareAngle = raw.setsquareAngle === '30' ? '30' : '45';
   const rulerUnit: RulerUnit = raw.rulerUnit === 'inch' ? 'inch' : 'cm';
+  const pencilDown = raw.pencilDown !== false;
   return {
     id: raw.id,
     kind: kind as GeometryInstrumentKind,
@@ -168,6 +169,7 @@ function normalizeInstrument(raw: unknown): GeometryInstrument | null {
     protractorMode,
     setsquareAngle,
     rulerUnit,
+    pencilDown,
   };
 }
 

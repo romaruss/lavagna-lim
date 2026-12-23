@@ -193,6 +193,7 @@ export function createInstrument(
     protractorMode: 'half',
     setsquareAngle: '45',
     rulerUnit: 'cm',
+    pencilDown: true,
   };
 }
 

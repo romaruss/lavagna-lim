@@ -604,11 +604,11 @@ export function drawGeometryInstrument(
     ctx.strokeStyle = '#1d4ed8';
     ctx.lineWidth = 2.6;
     ctx.stroke();
-    const inset = 40 * scale;
+    const innerVertices = geometry.innerVertices;
     ctx.beginPath();
-    ctx.moveTo(vertices[0].x + inset, vertices[0].y + inset * 1.7);
-    ctx.lineTo(vertices[1].x + inset, vertices[1].y - inset);
-    ctx.lineTo(vertices[2].x - inset * 1.4, vertices[2].y - inset);
+    ctx.moveTo(innerVertices[0].x, innerVertices[0].y);
+    ctx.lineTo(innerVertices[1].x, innerVertices[1].y);
+    ctx.lineTo(innerVertices[2].x, innerVertices[2].y);
     ctx.closePath();
     ctx.fillStyle = 'rgba(255,255,255,0.52)';
     ctx.fill();
@@ -724,10 +724,14 @@ export function drawGeometryInstrument(
     ctx.beginPath();
     ctx.arc(0, 0, 5, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = '#f97316';
+    const pencilDown = instrument.pencilDown !== false;
+    ctx.fillStyle = pencilDown ? '#f97316' : '#ffffff';
+    ctx.strokeStyle = pencilDown ? '#c2410c' : '#7c3aed';
+    ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.arc(opening, 0, 8, 0, Math.PI * 2);
     ctx.fill();
+    ctx.stroke();
   }
 
   ctx.restore();
@@ -744,11 +748,7 @@ export function drawGeometryInstrument(
       dpr * viewport.y,
     );
     drawInstrumentHandle(ctx, handles.rotate, 'rotate');
-    drawInstrumentHandle(
-      ctx,
-      instrument.kind === 'compass' ? (handles.opening ?? handles.scale) : handles.scale,
-      'scale',
-    );
+    drawInstrumentHandle(ctx, handles.scale, 'scale');
     drawInstrumentHandle(ctx, handles.close, 'close');
     ctx.restore();
   }
