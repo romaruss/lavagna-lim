@@ -10,6 +10,8 @@
     <meta property="og:description" content="{{meta.description}}" />
     <meta name="twitter:card" content="summary_large_image" />
     <title>{{meta.title}}</title>
+    <meta name="license" content="AGPL-3.0-only" />
+    <link rel="license" href="{{license}}" />
     <link rel="icon" type="image/svg+xml" href="{{root}}assets/logo.svg" />
     <link rel="stylesheet" href="{{root}}styles.css" />
     <script type="application/ld+json">{{jsonLd}}</script>
@@ -216,6 +218,14 @@
               </a>
               <p class="small-note">{{about.sponsorNote}}</p>
             </article>
+            <article class="info-card license-card">
+              <p class="eyebrow">{{about.licenseEyebrow}}</p>
+              <h3>{{about.licenseTitle}}</h3>
+              <p>{{about.licenseText}}</p>
+              <a class="button secondary small" href="{{license}}" target="_blank" rel="noopener noreferrer">
+                {{about.licenseCta}}
+              </a>
+            </article>
           </div>
         </div>
       </section>
@@ -236,7 +246,8 @@
           <a href="#features">{{nav.features}}</a>
           <a href="#online">{{nav.online}}</a>
           <a href="{{downloadHref}}">{{nav.download}}</a>
-          <a href="{{github}}" target="_blank" rel="noopener noreferrer">{{footer.github}}</a>
+          <a href="{{github}}" target="_blank" rel="noopener noreferrer">{{footer.source}}</a>
+          <a href="{{license}}" target="_blank" rel="noopener noreferrer">{{footer.license}}</a>
           <a href="{{releases}}" target="_blank" rel="noopener noreferrer">{{footer.releases}}</a>
           <a href="{{sponsor}}" target="_blank" rel="noopener noreferrer">{{footer.sponsor}}</a>
         </div>

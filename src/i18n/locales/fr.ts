@@ -29,6 +29,8 @@ const fr: Record<MessageKey, string> = {
     'Le tableau blanc transparent fonctionne uniquement dans l’application de bureau pour Windows, Linux et macOS, où il peut afficher les applications en dessous et laisser passer les clics. Téléchargez Limee pour l’utiliser.',
   'app.webTransparencyDownload': 'Aller à la page de téléchargement',
   'app.webTransparencyClose': 'Fermer',
+  'app.sourceCode': 'Code source',
+  'app.license': 'Licence AGPLv3',
 
   'language.label': 'Langue',
   'language.selectAria': 'Choisir la langue',

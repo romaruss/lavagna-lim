@@ -1,0 +1,21 @@
+{
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "Limee",
+        "width": 1280,
+        "height": 800,
+        "resizable": true,
+        "fullscreen": true,
+        "transparent": false,
+        "decorations": true,
+        "alwaysOnTop": false,
+        "shadow": true,
+        "visible": true,
+        "dragDropEnabled": true,
+        "focus": true
+      }
+    ]
+  }
+}

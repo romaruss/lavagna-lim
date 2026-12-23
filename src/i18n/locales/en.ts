@@ -28,6 +28,8 @@ const en: Record<MessageKey, string> = {
     'The transparent whiteboard only works in the desktop app for Windows, Linux and macOS, where it can show the applications underneath and let clicks pass through. Download Limee to use it.',
   'app.webTransparencyDownload': 'Go to the download page',
   'app.webTransparencyClose': 'Close',
+  'app.sourceCode': 'Source code',
+  'app.license': 'AGPLv3 license',
 
   'language.label': 'Language',
   'language.selectAria': 'Select language',

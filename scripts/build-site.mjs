@@ -10,6 +10,7 @@ const outDir = resolve(root, 'site-dist');
 const appDist = resolve(root, 'dist');
 const template = await readFile(resolve(siteDir, 'template.html'), 'utf8');
 const downloadTemplate = await readFile(resolve(siteDir, 'download.html'), 'utf8');
+const appVersion = JSON.parse(await readFile(resolve(root, 'package.json'), 'utf8')).version;
 
 const icons = {
   pen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4.2-1 9.6-9.6a2.1 2.1 0 0 0-3-3L5.2 16 4 20Z"/><path d="M13.5 6.5l4 4"/></svg>',
@@ -134,6 +135,8 @@ function renderJsonLd(content) {
     name: 'Limee',
     applicationCategory: 'EducationalApplication',
     operatingSystem: 'Web, Windows, Linux, macOS',
+    softwareVersion: appVersion,
+    license: 'https://www.gnu.org/licenses/agpl-3.0.html',
     description: content.meta.description,
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
     author: { '@type': 'Organization', name: 'Romaruss' },
@@ -166,6 +169,7 @@ function renderPage(content, locale) {
     downloadHref,
     github: SITE.github,
     releases: SITE.releases,
+    license: SITE.license,
     sponsor: SITE.sponsor,
     heroBadges: content.hero.badges
       .map((badge) => `<li>${escapeHtml(badge)}</li>`)
@@ -189,6 +193,7 @@ function renderDownloadPage(content, locale) {
     downloadHref: './',
     github: SITE.github,
     releases: SITE.releases,
+    license: SITE.license,
     sponsor: SITE.sponsor,
     languageLinks: renderLanguageLinks(locale, root, 'download/'),
     platformsHtml: renderPlatforms(content),

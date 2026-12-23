@@ -10,6 +10,8 @@
     <meta property="og:description" content="{{downloadPage.text}}" />
     <meta name="twitter:card" content="summary_large_image" />
     <title>{{downloadPage.title}} — Limee</title>
+    <meta name="license" content="AGPL-3.0-only" />
+    <link rel="license" href="{{license}}" />
     <link rel="icon" type="image/svg+xml" href="{{root}}assets/logo.svg" />
     <link rel="stylesheet" href="{{root}}styles.css" />
     <script type="application/ld+json">{{jsonLd}}</script>
@@ -115,7 +117,8 @@
           <a href="{{home}}#features">{{nav.features}}</a>
           <a href="{{home}}#online">{{nav.online}}</a>
           <a href="{{downloadHref}}">{{nav.download}}</a>
-          <a href="{{github}}" target="_blank" rel="noopener noreferrer">{{footer.github}}</a>
+          <a href="{{github}}" target="_blank" rel="noopener noreferrer">{{footer.source}}</a>
+          <a href="{{license}}" target="_blank" rel="noopener noreferrer">{{footer.license}}</a>
           <a href="{{releases}}" target="_blank" rel="noopener noreferrer">{{footer.releases}}</a>
           <a href="{{sponsor}}" target="_blank" rel="noopener noreferrer">{{footer.sponsor}}</a>
         </div>

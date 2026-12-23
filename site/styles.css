@@ -704,7 +704,7 @@ button:focus-visible {
 
 .about-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 18px;
 }
 
@@ -725,6 +725,13 @@ button:focus-visible {
   background:
     radial-gradient(circle at 100% 0%, rgba(251, 191, 36, 0.2), transparent 16rem),
     linear-gradient(135deg, rgba(237, 233, 254, 0.92), #fff 62%);
+}
+
+.license-card {
+  border-color: rgba(13, 148, 136, 0.3);
+  background:
+    radial-gradient(circle at 100% 0%, rgba(45, 212, 191, 0.18), transparent 15rem),
+    linear-gradient(135deg, rgba(240, 253, 250, 0.95), #fff 62%);
 }
 
 .live-board {
@@ -1045,6 +1052,10 @@ button:focus-visible {
   }
 
   .download-platforms {
+    grid-template-columns: 1fr;
+  }
+
+  .about-grid {
     grid-template-columns: 1fr;
   }
 }

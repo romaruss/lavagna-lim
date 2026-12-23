@@ -222,7 +222,26 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
           </div>
         </div>
 
-        <div class="flex justify-end border-t border-slate-100 bg-slate-50/70 px-4 py-3 sm:px-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 bg-slate-50/70 px-4 py-3 sm:px-5">
+          <div class="flex flex-wrap gap-x-2 text-[11px] font-bold text-slate-500">
+            <a
+              class="text-brand-700 underline-offset-2 hover:underline"
+              href="https://github.com/romaruss/limee"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {{ t('app.sourceCode') }}
+            </a>
+            <span aria-hidden="true">·</span>
+            <a
+              class="text-brand-700 underline-offset-2 hover:underline"
+              href="https://github.com/romaruss/limee/blob/main/LICENSE"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {{ t('app.license') }}
+            </a>
+          </div>
           <button
             type="button"
             class="min-h-10 rounded-2xl bg-white px-4 text-sm font-bold text-slate-700 ring-1 ring-slate-200 transition hover:bg-slate-100"

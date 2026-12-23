@@ -26,6 +26,8 @@ const it = {
     'La lavagna trasparente funziona solo nell’app desktop per Windows, Linux e macOS, dove può mostrare le applicazioni sottostanti e lasciare passare i clic. Scarica Limee per usarla.',
   'app.webTransparencyDownload': 'Vai alla pagina dei download',
   'app.webTransparencyClose': 'Chiudi',
+  'app.sourceCode': 'Codice sorgente',
+  'app.license': 'Licenza AGPLv3',
 
   'language.label': 'Lingua',
   'language.selectAria': 'Seleziona lingua',

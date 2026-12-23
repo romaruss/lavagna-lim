@@ -1,13 +1,16 @@
 # Limee
 
 [![CI](https://github.com/romaruss/limee/actions/workflows/ci.yml/badge.svg)](https://github.com/romaruss/limee/actions/workflows/ci.yml)
+[![License: AGPL-3.0-only](https://img.shields.io/badge/license-AGPL--3.0--only-7c3aed.svg)](LICENSE)
 
 **Limee** is a lightweight interactive whiteboard for classrooms, tablets, and desktop computers. One codebase — Vue 3, Vite, Pinia, and Tauri 2 — powers a browser app, a multilingual landing page, and native desktop builds for Windows, Linux, and macOS.
 
-- **Web app:** https://romaruss.github.io/limee/
-- **Project site:** built from [`site/`](site) and ready for Cloudflare Pages as `/` with the online whiteboard at `/app/` and localized pages at `/en/`, `/fr/`, and `/de/`.
+- **Web app:** https://limee.pages.dev/app/
+- **Project site & downloads:** https://limee.pages.dev/ · https://limee.pages.dev/download/
+- **Standalone web app (GitHub Pages):** https://romaruss.github.io/limee/
 - **Desktop app:** transparent, always-on-top, click-through window with global shortcuts.
 - **Source:** https://github.com/romaruss/limee
+- **License:** [GNU Affero General Public License v3.0 only](LICENSE) (`AGPL-3.0-only`)
 
 ## Explore Strumenti Didattici
 
@@ -43,12 +46,15 @@ limee/
 ├─ scripts/
 │  ├─ build-site.mjs         builds site-dist/ and embeds the web app at /app/
 │  ├─ copy-ort-runtime.mjs   copies the ONNX Runtime wasm before dev/build
-│  └─ set-version.mjs        keeps package.json, Cargo.toml, Cargo.lock, tauri.conf.json in sync
+│  └─ set-version.mjs        keeps package, Cargo, lockfile and Tauri versions in sync
 ├─ src-tauri/                Tauri 2 desktop shell
+├─ LICENSE                   GNU Affero General Public License v3.0
+├─ THIRD_PARTY_NOTICES.md    bundled model, font and dependency license notes
 ├─ wrangler.toml             Cloudflare Pages configuration
 └─ .github/workflows/
    ├─ ci.yml                 type-check, web build, landing build, cargo check
    ├─ release.yml            desktop installers, web zip, GitHub Release
+   ├─ android.yml            manual Android feasibility/debug APK build
    ├─ deploy-web.yml         standalone web app on GitHub Pages
    └─ deploy-site.yml        landing + online app on Cloudflare Pages
 ```
@@ -73,6 +79,10 @@ npm run site:preview        # previews site-dist/ on port 4175
 # desktop app
 npm run desktop:dev
 npm run desktop:build
+
+# android (experimental, requires Android SDK/NDK and JDK 17)
+npm run android:init
+npm run android:build
 
 # maintenance
 npm run type-check
@@ -121,10 +131,12 @@ The landing and download pages read the latest GitHub Release from the browser (
 
 ## Releases
 
+Current release: **v2.0.0**.
+
 ```sh
-npm run version:set -- 1.2.3
-git commit -am "Release v1.2.3"
-git tag v1.2.3
+npm run version:set -- 2.0.0
+git commit -am "Release v2.0.0"
+git tag v2.0.0
 git push origin main --follow-tags
 ```
 
@@ -135,7 +147,17 @@ The `release` workflow verifies that the tag matches `package.json` and publishe
 - macOS DMG
 - `limee-web-vX.Y.Z.zip` standalone web build
 
-Desktop builds are unsigned. On first launch Windows SmartScreen may ask for confirmation; on macOS Gatekeeper may require right-click → Open.
+Desktop builds are unsigned. On first launch Windows SmartScreen or macOS Gatekeeper may ask for confirmation; code signing can be added to the release workflow once a certificate or signing service is configured. Release files and the landing page always point to the latest published GitHub Release.
+
+## Android
+
+Android support is experimental. The manual `android.yml` workflow builds a debug-signed ARM64 APK on Ubuntu with JDK 17, Android SDK 36 and NDK 27, then uploads it as the `limee-android-debug-arm64` artifact. It is intended to verify that the shared Tauri codebase builds for Android; the APK is not attached to the desktop release and is not ready for Google Play until a release keystore and store metadata are configured.
+
+## License
+
+Limee is free software: you can redistribute it and/or modify it under the terms of the **GNU Affero General Public License as published by the Free Software Foundation, version 3 only** (`AGPL-3.0-only`). See [`LICENSE`](LICENSE) for the full text.
+
+The web app and landing page expose links to the corresponding source code on GitHub, satisfying the AGPL network-use source offer. Third-party components bundled with Limee are listed in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
 
 ## Notes and limitations
 

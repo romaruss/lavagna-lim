@@ -26,6 +26,15 @@ update('package.json', (text, v) =>
   text.replace(/("version"\s*:\s*)"[^"]+"/, `$1"${v}"`),
 );
 
+update('package-lock.json', (text, v) => {
+  let remaining = 2;
+  return text.replace(/^(\s*"version"\s*:\s*)"[^"]+"/gm, (match, prefix) => {
+    if (remaining <= 0) return match;
+    remaining -= 1;
+    return `${prefix}"${v}"`;
+  });
+});
+
 update('src-tauri/tauri.conf.json', (text, v) =>
   text.replace(/("version"\s*:\s*)"[^"]+"/, `$1"${v}"`),
 );

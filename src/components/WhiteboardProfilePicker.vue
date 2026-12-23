@@ -216,7 +216,26 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
           <div class="mb-2 flex justify-end">
             <LanguageSelect />
           </div>
-          {{ t('profiles.footer') }}
+          <p class="m-0">{{ t('profiles.footer') }}</p>
+          <p class="mb-0 mt-2 flex flex-wrap gap-x-2 gap-y-1">
+            <a
+              class="font-bold text-brand-700 underline-offset-2 hover:underline"
+              href="https://github.com/romaruss/limee"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {{ t('app.sourceCode') }}
+            </a>
+            <span aria-hidden="true">·</span>
+            <a
+              class="font-bold text-brand-700 underline-offset-2 hover:underline"
+              href="https://github.com/romaruss/limee/blob/main/LICENSE"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {{ t('app.license') }}
+            </a>
+          </p>
         </div>
       </div>
     </div>
