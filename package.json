@@ -28,6 +28,7 @@
     "version:set": "node scripts/set-version.mjs"
   },
   "dependencies": {
+    "firebase": "^12.19.0",
     "onnxruntime-web": "^1.31.1",
     "pinia": "^2.3.1",
     "vue": "^3.5.46"

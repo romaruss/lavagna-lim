@@ -451,6 +451,15 @@ export const useWhiteboardStore = defineStore('whiteboard', () => {
     markDirty();
   }
 
+  function appendPages(imported: WhiteboardPage[]): void {
+    if (!imported.length) return;
+    pushHistory();
+    pages.value = [...pages.value, ...imported];
+    activePageId.value = imported[0].id;
+    selectedIds.value = [];
+    markDirty();
+  }
+
   function undo(): void {
     if (!undoStack.value.length) return;
     const previous = undoStack.value[undoStack.value.length - 1];
@@ -545,6 +554,7 @@ export const useWhiteboardStore = defineStore('whiteboard', () => {
     addPage,
     duplicatePage,
     deletePage,
+    appendPages,
     undo,
     redo,
     hydrate,

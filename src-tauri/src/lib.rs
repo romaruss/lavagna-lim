@@ -140,6 +140,11 @@ fn set_fullscreen(window: tauri::WebviewWindow, enabled: bool) -> Result<(), Str
 }
 
 #[tauri::command]
+fn get_app_version() -> &'static str {
+    env!("CARGO_PKG_VERSION")
+}
+
+#[tauri::command]
 fn minimize_window(window: tauri::WebviewWindow) -> Result<(), String> {
     #[cfg(desktop)]
     {
@@ -236,6 +241,7 @@ pub fn run() {
             set_always_on_top,
             toggle_fullscreen,
             set_fullscreen,
+            get_app_version,
             minimize_window,
             quit_app
         ])

@@ -1,3 +1,5 @@
+import packageInfo from '../package.json';
+
 type InvokeFn = <T>(cmd: string, args?: Record<string, unknown>) => Promise<T>;
 type ListenFn = (
   event: string,
@@ -85,6 +87,16 @@ export async function toggleFullscreen(): Promise<void> {
 
 export async function setFullscreen(enabled: boolean): Promise<void> {
   await call('set_fullscreen', { enabled });
+}
+
+export const APP_VERSION = packageInfo.version;
+
+export async function getAppVersion(): Promise<string> {
+  if (isDesktop()) {
+    const version = await call<string>('get_app_version');
+    if (version) return version;
+  }
+  return APP_VERSION;
 }
 
 export async function minimizeWindow(): Promise<void> {

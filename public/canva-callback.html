@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Limee · Canva</title>
+    <style>
+      :root { color-scheme: light; }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+        color: #0f172a;
+        background: linear-gradient(135deg, #eef2ff, #ffffff 55%, #e0f2fe);
+      }
+      main {
+        width: min(560px, 100%);
+        padding: 28px;
+        border: 1px solid #e2e8f0;
+        border-radius: 24px;
+        background: #fff;
+        box-shadow: 0 20px 50px rgba(15, 23, 42, 0.12);
+      }
+      .eyebrow {
+        margin: 0;
+        color: #4f46e5;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+      h1 { margin: 6px 0 8px; color: #3730a3; font-size: 24px; }
+      p { margin: 0 0 16px; color: #475569; font-size: 14px; line-height: 1.55; }
+      textarea {
+        width: 100%;
+        min-height: 96px;
+        padding: 12px;
+        border: 1px solid #cbd5e1;
+        border-radius: 14px;
+        font: 600 13px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+        color: #0f172a;
+        background: #f8fafc;
+        resize: vertical;
+      }
+      button {
+        margin-top: 12px;
+        min-height: 42px;
+        padding: 0 18px;
+        border: 0;
+        border-radius: 14px;
+        font-size: 14px;
+        font-weight: 800;
+        color: #fff;
+        background: #4f46e5;
+        cursor: pointer;
+      }
+      button:hover { background: #4338ca; }
+      .hidden { display: none; }
+      .error { color: #b91c1c; }
+      .hint { margin-top: 12px; font-size: 12px; color: #64748b; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="eyebrow">Limee · Canva</p>
+      <h1 id="title">Autorizzazione Canva</h1>
+      <p id="message">Elaborazione della risposta di Canva…</p>
+      <div id="error-box" class="hidden error"></div>
+      <div id="code-box" class="hidden">
+        <p>
+          Se Limee non si collega automaticamente, copia questo codice e incollalo
+          nel pannello Account di Limee.
+        </p>
+        <textarea id="code" readonly aria-label="Codice di autorizzazione Canva"></textarea>
+        <button type="button" id="copy">Copia codice</button>
+        <p class="hint" id="hint"></p>
+      </div>
+    </main>
+    <script>
+      (function () {
+        const params = new URLSearchParams(window.location.search);
+        const code = params.get('code') || '';
+        const state = params.get('state') || '';
+        const error = params.get('error') || '';
+        const description = params.get('error_description') || '';
+        const title = document.getElementById('title');
+        const message = document.getElementById('message');
+        const errorBox = document.getElementById('error-box');
+        const codeBox = document.getElementById('code-box');
+        const codeField = document.getElementById('code');
+        const copyButton = document.getElementById('copy');
+        const hint = document.getElementById('hint');
+
+        if (error) {
+          title.textContent = 'Collegamento non riuscito';
+          message.textContent = 'Canva ha rifiutato o annullato l’autorizzazione.';
+          errorBox.textContent = description || error;
+          errorBox.classList.remove('hidden');
+          return;
+        }
+        if (!code) {
+          title.textContent = 'Codice mancante';
+          message.textContent = 'La risposta di Canva non contiene un codice di autorizzazione.';
+          return;
+        }
+
+        codeField.value = code;
+        codeBox.classList.remove('hidden');
+        title.textContent = 'Autorizzazione Canva completata';
+        message.textContent = 'Puoi chiudere questa finestra e tornare a Limee.';
+        hint.textContent = 'Codice valido una sola volta e per pochi minuti.';
+
+        const opener = window.opener;
+        if (opener && !opener.closed) {
+          try {
+            opener.postMessage(
+              { type: 'limee-canva-callback', code: code, state: state },
+              '*',
+            );
+            message.textContent = 'Autorizzazione inviata a Limee. Puoi chiudere questa finestra.';
+            window.setTimeout(function () {
+              window.close();
+            }, 900);
+          } catch (_) {
+            message.textContent = 'Copia il codice e incollalo nel pannello Account di Limee.';
+          }
+        } else {
+          message.textContent = 'Copia il codice e incollalo nel pannello Account di Limee.';
+        }
+
+        copyButton.addEventListener('click', function () {
+          const value = codeField.value;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(value).then(
+              function () {
+                copyButton.textContent = 'Codice copiato';
+              },
+              function () {
+                codeField.select();
+                document.execCommand('copy');
+                copyButton.textContent = 'Codice copiato';
+              },
+            );
+          } else {
+            codeField.select();
+            document.execCommand('copy');
+            copyButton.textContent = 'Codice copiato';
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>

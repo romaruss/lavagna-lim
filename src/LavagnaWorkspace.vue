@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import AboutPage from './components/AboutPage.vue';
+import AccountPanel from './components/AccountPanel.vue';
 import ClassToolsOverlay from './components/ClassToolsOverlay.vue';
 import WhiteboardLibraryPanel from './components/WhiteboardLibraryPanel.vue';
 import WhiteboardProfilePicker from './components/WhiteboardProfilePicker.vue';
@@ -31,10 +33,13 @@ import {
 } from './storage';
 import type {
   ClassToolId,
+  WhiteboardPage,
   WhiteboardProfile,
   WhiteboardSaveSummary,
 } from './types';
 import { useWhiteboardStore } from './store';
+import { useCloudStore } from './cloudStore';
+import { pullCloudBoard, pushCloudBoard, type CloudBoardIdentity } from './cloud';
 import { t } from './i18n';
 
 interface ToastMessage {
@@ -77,6 +82,7 @@ const emit = defineEmits<{
 }>();
 
 const store = useWhiteboardStore();
+const cloud = useCloudStore();
 const isPersistent = computed(() => props.persist && props.mode !== 'dual-pane');
 const stageRef = ref<InstanceType<typeof WhiteboardStage> | null>(null);
 const workspaceRoot = ref<HTMLElement | null>(null);
@@ -91,6 +97,9 @@ const currentSave = ref<WhiteboardSaveSummary | null>(null);
 const saves = ref<WhiteboardSaveSummary[]>([]);
 const profilePickerOpen = ref(false);
 const libraryOpen = ref(false);
+const aboutOpen = ref(false);
+const accountOpen = ref(false);
+const cloudSyncError = ref('');
 const busy = ref(false);
 const topBarCollapsed = ref(false);
 const embedded = typeof window !== 'undefined' && window.self !== window.top;
@@ -104,6 +113,8 @@ let prefsTimer: number | undefined;
 let saveQueue: Promise<void> = Promise.resolve();
 let rolloverPromise: Promise<boolean> | null = null;
 let skipPrefsSave = false;
+let lastCloudSyncKey = '';
+let cloudQueue: Promise<void> = Promise.resolve();
 
 const pageLabel = computed(() => {
   const index = store.activePageIndex;
@@ -152,19 +163,179 @@ function upsertSave(summary: WhiteboardSaveSummary): void {
   saves.value = next;
 }
 
+function cloudSyncErrorMessage(error: unknown): string {
+  const code =
+    error && typeof error === 'object' && 'code' in error
+      ? String((error as { code?: unknown }).code ?? '')
+      : '';
+  if (code === 'board/too-large') return t('account.syncTooLarge');
+  return t('account.syncFailed');
+}
+
+function enqueueCloud<T>(task: () => Promise<T>): Promise<T> {
+  const run = cloudQueue.then(task, task);
+  cloudQueue = run.then(
+    () => undefined,
+    () => undefined,
+  );
+  return run;
+}
+
+function cloudReadyForSync(): boolean {
+  return Boolean(
+    isPersistent.value &&
+      loaded.value &&
+      cloud.user &&
+      cloud.syncEnabled &&
+      activeProfile.value &&
+      currentSave.value,
+  );
+}
+
+function cloudIdentityFor(
+  profileName: string,
+  save: WhiteboardSaveSummary,
+): CloudBoardIdentity {
+  return {
+    profileName,
+    dateKey: save.dateKey,
+    kind: save.kind,
+    title: save.title,
+  };
+}
+
+async function pushCloudSnapshot(
+  uid: string,
+  document: ReturnType<typeof buildDocument>,
+  identity: CloudBoardIdentity,
+  updatedAtMs: number,
+): Promise<boolean> {
+  if (
+    !isPersistent.value ||
+    !loaded.value ||
+    cloud.user?.uid !== uid ||
+    !cloud.syncEnabled
+  ) {
+    return false;
+  }
+  cloud.syncing = true;
+  try {
+    await pushCloudBoard(uid, identity, document, updatedAtMs);
+    cloud.lastSyncAt = Date.now();
+    cloudSyncError.value = '';
+    return true;
+  } catch (error) {
+    cloudSyncError.value = cloudSyncErrorMessage(error);
+    return false;
+  } finally {
+    cloud.syncing = false;
+  }
+}
+
+function queueCloudPush(
+  document: ReturnType<typeof buildDocument>,
+  summary: WhiteboardSaveSummary,
+): void {
+  if (!cloudReadyForSync()) return;
+  const uid = cloud.user?.uid;
+  const profile = activeProfile.value;
+  if (!uid || !profile) return;
+  const identity = cloudIdentityFor(profile.name, summary);
+  const parsedUpdatedAt = new Date(summary.updatedAt).getTime();
+  const updatedAtMs = Number.isFinite(parsedUpdatedAt)
+    ? parsedUpdatedAt
+    : Date.now();
+  void enqueueCloud(() =>
+    pushCloudSnapshot(uid, document, identity, updatedAtMs),
+  );
+}
+
+async function syncActiveBoard(mode: 'auto' | 'manual'): Promise<boolean> {
+  if (!cloudReadyForSync()) return false;
+  const uid = cloud.user?.uid;
+  const profile = activeProfile.value;
+  const save = currentSave.value;
+  if (!uid || !profile || !save) return false;
+  return enqueueCloud(async () => {
+    if (
+      !isPersistent.value ||
+      !loaded.value ||
+      cloud.user?.uid !== uid ||
+      !cloud.syncEnabled ||
+      activeProfile.value?.id !== profile.id ||
+      currentSave.value?.id !== save.id
+    ) {
+      return false;
+    }
+    cloud.syncing = true;
+    cloudSyncError.value = '';
+    try {
+      const identity = cloudIdentityFor(profile.name, save);
+      const remote = await pullCloudBoard(uid, identity);
+      const localDocument = buildDocument(store.pages, store.activePageId);
+      const parsedUpdatedAt = new Date(save.updatedAt).getTime();
+      const localUpdatedAt = Number.isFinite(parsedUpdatedAt)
+        ? parsedUpdatedAt
+        : Date.now();
+      const localIsEmpty = !store.hasContent;
+      const shouldPull =
+        remote &&
+        (remote.updatedAt > localUpdatedAt || (mode === 'auto' && localIsEmpty));
+      if (remote && shouldPull) {
+        store.hydrate(remote.document);
+        const summary = await saveDocumentToSave(save.id, remote.document);
+        if (currentSave.value?.id === save.id) {
+          currentSave.value = summary;
+          lastSavedAt.value = new Date(summary.updatedAt);
+          upsertSave(summary);
+        }
+        await nextTick();
+        stageRef.value?.resetView();
+        cloud.lastSyncAt = Date.now();
+        cloudSyncError.value = '';
+        notify(t('account.syncPulled'), 'success');
+        return true;
+      }
+      await pushCloudBoard(uid, identity, localDocument, localUpdatedAt);
+      cloud.lastSyncAt = Date.now();
+      cloudSyncError.value = '';
+      if (mode === 'manual') notify(t('account.syncDone'), 'success');
+      return true;
+    } catch (error) {
+      cloudSyncError.value = cloudSyncErrorMessage(error);
+      if (mode === 'manual') notify(cloudSyncError.value, 'error');
+      return false;
+    } finally {
+      cloud.syncing = false;
+    }
+  });
+}
+function onCloudSyncEnabled(_enabled: boolean): void {
+  lastCloudSyncKey = '';
+}
+
+async function onCanvaPagesImported(pages: WhiteboardPage[]): Promise<void> {
+  if (!pages.length) return;
+  store.appendPages(pages);
+  accountOpen.value = false;
+  await nextTick();
+  stageRef.value?.resetView();
+  await saveNow();
+  notify(t('account.canvaImported', { count: pages.length }), 'success');
+}
+
 async function performSave(showFeedback: boolean): Promise<void> {
   if (!loaded.value || !activeProfile.value || !currentSave.value) return;
   const saveId = currentSave.value.id;
   saving.value = true;
   try {
-    const summary = await saveDocumentToSave(
-      saveId,
-      buildDocument(store.pages, store.activePageId),
-    );
+    const document = buildDocument(store.pages, store.activePageId);
+    const summary = await saveDocumentToSave(saveId, document);
     if (currentSave.value?.id === saveId) {
       currentSave.value = summary;
       lastSavedAt.value = new Date(summary.updatedAt);
       upsertSave(summary);
+      queueCloudPush(document, summary);
     }
     if (showFeedback) notify(t('workspace.saved'), 'success');
   } catch {
@@ -268,7 +439,7 @@ function isTypingTarget(target: EventTarget | null): boolean {
 }
 
 function onKeyDown(event: KeyboardEvent): void {
-  if (profilePickerOpen.value || libraryOpen.value) return;
+  if (profilePickerOpen.value || libraryOpen.value || accountOpen.value) return;
   if (isTypingTarget(event.target)) return;
   const mod = event.ctrlKey || event.metaKey;
   const key = event.key.toLowerCase();
@@ -776,6 +947,29 @@ watch(
   },
 );
 watch(
+  () => [
+    cloud.user?.uid ?? '',
+    cloud.syncEnabled,
+    activeProfile.value?.id ?? '',
+    loaded.value,
+    currentSave.value?.id ?? '',
+  ] as const,
+  ([uid, enabled, profileId, isLoaded, saveId]) => {
+    if (!enabled || !uid || !profileId || !isLoaded || !saveId) {
+      if (!enabled) lastCloudSyncKey = '';
+      return;
+    }
+    const key = `${uid}:${profileId}:${saveId}`;
+    if (lastCloudSyncKey === key) return;
+    lastCloudSyncKey = key;
+    void syncActiveBoard('auto').then((ok) => {
+      if (!ok) lastCloudSyncKey = '';
+    });
+  },
+  { immediate: true },
+);
+
+watch(
   () => ({ ...store.settings }),
   () => {
     if (skipPrefsSave || !loaded.value || !activeProfile.value) return;
@@ -784,6 +978,7 @@ watch(
 );
 
 onMounted(async () => {
+  if (isPersistent.value) cloud.start();
   if (props.mode !== 'dual-pane') {
     window.addEventListener('keydown', onKeyDown);
   }
@@ -849,6 +1044,7 @@ onBeforeUnmount(() => {
   if (debounceTimer) window.clearTimeout(debounceTimer);
   if (prefsTimer) window.clearTimeout(prefsTimer);
   if (toastTimer) window.clearTimeout(toastTimer);
+  if (isPersistent.value) cloud.stop();
   void saveAndFlush();
 });
 </script>
@@ -969,74 +1165,6 @@ onBeforeUnmount(() => {
               <path d="M12 12v6M9 15h6" />
             </svg>
           </button>
-          <template v-if="props.desktop">
-            <span class="mx-0.5 h-8 w-px bg-slate-200" aria-hidden="true" />
-            <button
-              type="button"
-              class="flex h-11 w-10 items-center justify-center rounded-xl transition"
-              :class="
-                props.alwaysOnTop
-                  ? 'bg-brand-50 text-brand-700'
-                  : 'text-slate-600 hover:bg-brand-50'
-              "
-              :aria-pressed="props.alwaysOnTop"
-              :aria-label="t('app.alwaysOnTop')"
-              :title="t('app.alwaysOnTopTitle')"
-              @click="emit('toggle-always-on-top')"
-            >
-              <svg
-                viewBox="0 0 24 24"
-                class="h-5 w-5"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M12 17v5" />
-                <path d="M9 10.8V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v6.8l2.6 2.6a1 1 0 0 1 .4.8V16H6v-1.8a1 1 0 0 1 .4-.8z" />
-              </svg>
-            </button>
-            <button
-              type="button"
-              class="flex h-11 w-10 items-center justify-center rounded-xl text-slate-600 transition hover:bg-brand-50"
-              :aria-label="t('app.minimize')"
-              :title="t('app.minimizeTitle')"
-              @click="emit('minimize-window')"
-            >
-              <svg
-                viewBox="0 0 24 24"
-                class="h-5 w-5"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2.4"
-                stroke-linecap="round"
-                aria-hidden="true"
-              >
-                <path d="M5 12h14" />
-              </svg>
-            </button>
-            <button
-              type="button"
-              class="flex h-11 w-10 items-center justify-center rounded-xl text-slate-600 transition hover:bg-red-50 hover:text-red-600"
-              :aria-label="t('app.close')"
-              :title="t('app.closeTitle')"
-              @click="emit('close-app')"
-            >
-              <svg
-                viewBox="0 0 24 24"
-                class="h-5 w-5"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2.4"
-                stroke-linecap="round"
-                aria-hidden="true"
-              >
-                <path d="M6 6l12 12M18 6 6 18" />
-              </svg>
-            </button>
-          </template>
         </div>
 
         <div
@@ -1203,6 +1331,74 @@ onBeforeUnmount(() => {
             </button>
           </template>
           </template>
+          <template v-if="props.desktop">
+            <span class="mx-0.5 h-8 w-px bg-slate-200" aria-hidden="true" />
+            <button
+              type="button"
+              class="flex h-11 w-10 items-center justify-center rounded-xl transition"
+              :class="
+                props.alwaysOnTop
+                  ? 'bg-brand-50 text-brand-700'
+                  : 'text-slate-600 hover:bg-brand-50'
+              "
+              :aria-pressed="props.alwaysOnTop"
+              :aria-label="t('app.alwaysOnTop')"
+              :title="t('app.alwaysOnTopTitle')"
+              @click="emit('toggle-always-on-top')"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                class="h-5 w-5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M12 17v5" />
+                <path d="M9 10.8V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v6.8l2.6 2.6a1 1 0 0 1 .4.8V16H6v-1.8a1 1 0 0 1 .4-.8z" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              class="flex h-11 w-10 items-center justify-center rounded-xl text-slate-600 transition hover:bg-brand-50"
+              :aria-label="t('app.minimize')"
+              :title="t('app.minimizeTitle')"
+              @click="emit('minimize-window')"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                class="h-5 w-5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.4"
+                stroke-linecap="round"
+                aria-hidden="true"
+              >
+                <path d="M5 12h14" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              class="flex h-11 w-10 items-center justify-center rounded-xl text-slate-600 transition hover:bg-red-50 hover:text-red-600"
+              :aria-label="t('app.close')"
+              :title="t('app.closeTitle')"
+              @click="emit('close-app')"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                class="h-5 w-5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.4"
+                stroke-linecap="round"
+                aria-hidden="true"
+              >
+                <path d="M6 6l12 12M18 6 6 18" />
+              </svg>
+            </button>
+          </template>
         </div>
       </header>
 
@@ -1215,11 +1411,25 @@ onBeforeUnmount(() => {
         @toggle-click-through="emit('toggle-click-through')"
         @open-class-tool="classTool = $event"
         @open-library="openLibrary"
+        @open-about="aboutOpen = true"
+        @open-account="accountOpen = true"
         @document-imported="onDocumentImported"
         @image-selected="onImageSelected"
         @notify="notify"
       />
 
+      <AboutPage :open="aboutOpen" @close="aboutOpen = false" />
+      <AccountPanel
+        v-if="isPersistent"
+        :open="accountOpen"
+        :active-profile-name="activeProfile?.name ?? null"
+        :sync-error="cloudSyncError"
+        @close="accountOpen = false"
+        @sync-now="syncActiveBoard('manual')"
+        @sync-enabled="onCloudSyncEnabled"
+        @canva-import="onCanvaPagesImported"
+        @notify="notify"
+      />
       <ClassToolsOverlay :tool="classTool" @close="classTool = null" />
     </template>
 

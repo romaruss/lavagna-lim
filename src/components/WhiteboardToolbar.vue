@@ -37,6 +37,8 @@ const emit = defineEmits<{
   (e: 'notify', message: string, tone: 'success' | 'error'): void;
   (e: 'toggle-transparent'): void;
   (e: 'toggle-click-through'): void;
+  (e: 'open-about'): void;
+  (e: 'open-account'): void;
 }>();
 
 type PanelId =
@@ -257,6 +259,18 @@ function openLibrary(): void {
   openPanel.value = null;
   menuOpen.value = false;
   emit('open-library');
+}
+
+function openAbout(): void {
+  openPanel.value = null;
+  menuOpen.value = false;
+  emit('open-about');
+}
+
+function openAccount(): void {
+  openPanel.value = null;
+  menuOpen.value = false;
+  emit('open-account');
 }
 
 function deletePage(id: string): void {
@@ -505,6 +519,23 @@ onBeforeUnmount(() => {
             >
               <span class="text-lg leading-none" aria-hidden="true">📷</span>
               <span class="truncate">{{ t('tool.image') }}</span>
+            </button>
+            <button
+              v-if="persistent"
+              type="button"
+              class="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-brand-200 bg-brand-50 px-2 text-[11px] font-bold text-brand-700 transition hover:border-brand-300 hover:bg-brand-100"
+              @click="openAccount"
+            >
+              <span class="text-lg leading-none" aria-hidden="true">👤</span>
+              <span class="truncate">{{ t('toolbar.account') }}</span>
+            </button>
+            <button
+              type="button"
+              class="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-2 text-[11px] font-bold text-slate-700 transition hover:border-brand-300 hover:bg-brand-50"
+              @click="openAbout"
+            >
+              <span class="text-lg leading-none" aria-hidden="true">ℹ️</span>
+              <span class="truncate">{{ t('toolbar.about') }}</span>
             </button>
           </div>
         </div>

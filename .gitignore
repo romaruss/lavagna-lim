@@ -4,6 +4,10 @@ site-dist
 .wrangler
 .vite
 public/ort
+.env
+.env.*
+!.env.example
+.dev.vars
 *.local
 .DS_Store
 src-tauri/target
