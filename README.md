@@ -16,7 +16,7 @@
 
 Limee is part of the **Strumenti Didattici** ecosystem: games, worksheets, and classroom tools for primary school. Visit the project website to discover all the activities:
 
-**https://strumenti-matematica.vercel.app**
+**https://limeebox.pages.dev**
 
 ## Features
 

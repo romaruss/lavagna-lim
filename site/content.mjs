@@ -11,7 +11,7 @@ export const SITE = {
   github: 'https://github.com/romaruss/limee',
   releases: 'https://github.com/romaruss/limee/releases/latest',
   license: 'https://github.com/romaruss/limee/blob/main/LICENSE',
-  sponsor: 'https://strumenti-matematica.vercel.app',
+  sponsor: 'https://limeebox.pages.dev',
 };
 
 export const CONTENT = {
