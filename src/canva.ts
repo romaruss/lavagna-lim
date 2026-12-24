@@ -90,6 +90,13 @@ function defaultRedirectUri(): string {
   }
   if (isDesktop()) return 'https://limee.pages.dev/app/canva-callback.html';
   const url = new URL(window.location.href);
+  const appIndex = url.pathname.indexOf('/app/');
+  if (appIndex !== -1) {
+    return `${url.origin}${url.pathname.slice(0, appIndex + '/app/'.length)}canva-callback.html`;
+  }
+  if (url.pathname.split('/').filter(Boolean)[0] === 'lavagna') {
+    return `${url.origin}/canva-callback.html`;
+  }
   let pathname = url.pathname;
   if (/\.[A-Za-z0-9]+$/.test(pathname)) {
     pathname = pathname.slice(0, pathname.lastIndexOf('/') + 1);
