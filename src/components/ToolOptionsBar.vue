@@ -120,17 +120,9 @@ function selectedPenStrokes(): StrokeObject[] {
   );
 }
 
-async function recogniseAndReplace(mode: 'straighten' | 'convert'): Promise<void> {
+async function convertSelectionToText(): Promise<void> {
   const strokes = selectedPenStrokes();
   if (!strokes.length) {
-    if (mode === 'straighten') {
-      if (!store.straightenSelectedStrokes()) {
-        emit('notify', t('options.straightenNoStroke'), 'error');
-        return;
-      }
-      emit('notify', t('options.straightened'), 'success');
-      return;
-    }
     if (!store.selectedObjects.length) {
       emit('notify', t('options.convertNoSelection'), 'error');
       return;
@@ -160,39 +152,17 @@ async function recogniseAndReplace(mode: 'straighten' | 'convert'): Promise<void
     ) {
       return;
     }
-    const value = window.prompt(
-      t(mode === 'straighten' ? 'options.straightenPrompt' : 'options.convertPrompt'),
-      result.text,
-    );
+    const value = window.prompt(t('options.convertPrompt'), result.text);
     if (value === null) return;
     if (!value.trim()) {
-      emit(
-        'notify',
-        t(mode === 'straighten' ? 'options.straightenEmpty' : 'options.convertEmpty'),
-        'error',
-      );
-      return;
-    }
-    if (
-      !store.replaceSelectedWithText(
-        value,
-        mode === 'straighten'
-          ? {
-              fontFamily: 'hand',
-              ids: strokes.map((stroke) => stroke.id),
-              color: strokes[0]?.color,
-            }
-          : undefined,
-      )
-    ) {
       emit('notify', t('options.convertEmpty'), 'error');
       return;
     }
-    emit(
-      'notify',
-      t(mode === 'straighten' ? 'options.straightened' : 'options.converted'),
-      'success',
-    );
+    if (!store.replaceSelectedWithText(value)) {
+      emit('notify', t('options.convertEmpty'), 'error');
+      return;
+    }
+    emit('notify', t('options.converted'), 'success');
   } catch (error) {
     console.error(error);
     emit('notify', t('options.recognitionFailed'), 'error');
@@ -201,12 +171,8 @@ async function recogniseAndReplace(mode: 'straighten' | 'convert'): Promise<void
   }
 }
 
-function straightenHandwriting(): void {
-  void recogniseAndReplace('straighten');
-}
-
 function convertToTypedText(): void {
-  void recogniseAndReplace('convert');
+  void convertSelectionToText();
 }
 </script>
 
@@ -615,15 +581,6 @@ function convertToTypedText(): void {
             "
           />
         </div>
-        <button
-          type="button"
-          class="min-h-9 shrink-0 whitespace-nowrap rounded-xl bg-white px-2 text-[11px] font-bold text-brand-700 ring-1 ring-slate-200 transition hover:bg-brand-50 disabled:opacity-40"
-          :disabled="recognizing || !store.selectedObjects.some((object) => object.type === 'stroke')"
-          :aria-busy="recognizing"
-          @click="straightenHandwriting"
-        >
-          {{ recognizing ? t('options.recognizing') : t('options.straighten') }}
-        </button>
         <button
           type="button"
           class="min-h-9 shrink-0 whitespace-nowrap rounded-xl bg-white px-2 text-[11px] font-bold text-brand-700 ring-1 ring-slate-200 transition hover:bg-brand-50 disabled:opacity-40"

@@ -22,7 +22,7 @@ Limee is part of the **Strumenti Didattici** ecosystem: games, worksheets, and c
 
 - **Complete drawing kit:** pen, highlighter, eraser, shapes, text, images, backgrounds, and multiple pages on an infinite canvas.
 - **Geometry tools:** interactive ruler, set square, protractor, and compass with multiple instances.
-- **Handwriting recognition:** local, experimental recognition to straighten handwritten notes or convert selected strokes into editable text. The model runs on-device with ONNX Runtime Web; nothing is uploaded.
+- **Handwriting recognition:** local, experimental recognition to convert selected handwritten pen strokes into editable text. The model runs on-device with ONNX Runtime Web; nothing is uploaded.
 - **Classroom utilities:** dice, random number, curtain, and timer.
 - **Desktop/LIM mode:** real transparent background, always-on-top window, click-through, borderless window with drag handle, minimize and close controls.
 - **Lessons and saves:** local IndexedDB profiles, autosave, daily saves, history, PNG export, print/PDF, and `.lavagna.json` lesson files.

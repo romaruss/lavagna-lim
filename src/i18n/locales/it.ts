@@ -28,6 +28,7 @@ const it = {
   'app.webTransparencyClose': 'Chiudi',
   'app.sourceCode': 'Codice sorgente',
   'app.license': 'Licenza AGPLv3',
+  'app.starGithub': 'Metti una stella su GitHub',
 
   'about.eyebrow': 'Informazioni',
   'about.title': 'Informazioni su Limee',
@@ -39,7 +40,7 @@ const it = {
   'about.author': 'Autore',
   'about.website': 'Sito web',
   'about.licenseNote': 'Software libero distribuito con licenza AGPL-3.0-only.',
-  'about.copyright': 'Copyright © 2026 Romaruss',
+  'about.copyright': 'Copyright © 2026 Massimo Russo',
   'about.closeAria': 'Chiudi informazioni',
 
 
@@ -246,12 +247,6 @@ const it = {
   'options.customFillColor': 'Colore riempimento personalizzato',
   'options.textColorAria': 'Colore testo {color}',
   'options.customTextColor': 'Colore testo personalizzato',
-  'options.straighten': 'Rettifica scritta',
-  'options.straightenNoStroke': 'Seleziona una scritta a penna da rettificare',
-  'options.straightenPrompt':
-    'Testo riconosciuto (locale, sperimentale). Correggilo e conferma per rettificare la scrittura:',
-  'options.straightenEmpty': 'Il riconoscimento non ha prodotto testo da rettificare',
-  'options.straightened': 'Scrittura rettificata',
   'options.convertToText': 'Converti in testo',
   'options.convertNoSelection': 'Seleziona gli elementi da convertire in testo',
   'options.convertPrompt':

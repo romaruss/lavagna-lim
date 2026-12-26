@@ -102,7 +102,7 @@ onBeforeUnmount(() => {
             <dt class="text-[11px] font-bold uppercase tracking-wide text-slate-500">
               {{ t('about.author') }}
             </dt>
-            <dd class="mt-0.5 font-bold text-slate-700">Romaruss</dd>
+            <dd class="mt-0.5 font-bold text-slate-700">Massimo Russo</dd>
           </div>
           <div class="rounded-2xl bg-slate-50 p-3">
             <dt class="text-[11px] font-bold uppercase tracking-wide text-slate-500">
@@ -129,6 +129,15 @@ onBeforeUnmount(() => {
         </p>
 
         <div class="mt-5 flex flex-wrap justify-end gap-2">
+          <a
+            class="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl bg-amber-100 px-4 text-sm font-bold text-amber-900 ring-1 ring-amber-200 transition hover:bg-amber-200"
+            href="https://github.com/romaruss/limee"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span aria-hidden="true">⭐</span>
+            {{ t('app.starGithub') }}
+          </a>
           <a
             class="inline-flex min-h-10 items-center justify-center rounded-xl bg-slate-100 px-4 text-sm font-bold text-slate-700 transition hover:bg-slate-200"
             href="https://github.com/romaruss/limee"

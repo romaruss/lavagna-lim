@@ -139,7 +139,7 @@ function renderJsonLd(content) {
     license: 'https://www.gnu.org/licenses/agpl-3.0.html',
     description: content.meta.description,
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
-    author: { '@type': 'Organization', name: 'Romaruss' },
+    author: { '@type': 'Person', name: 'Massimo Russo' },
     sameAs: [SITE.github, SITE.sponsor],
   };
   return JSON.stringify(payload).replaceAll('<', '\\u003c');

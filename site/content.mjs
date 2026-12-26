@@ -20,6 +20,19 @@ export const CONTENT = {
       title: 'Limee — Lavagna interattiva leggera per scuola e lavoro',
       description:
         'Limee: la lavagna interattiva per LIM, tablet e PC. Usala online nel browser o scarica l’app desktop per Windows, Linux e macOS.',
+      keywords: 'lavagna interattiva, LIME, scuola, lavoro, strumenti didattici, limee box',
+      robots: 'index, follow',
+      openGraph: {
+        type: 'website',
+        locale: 'it_IT',
+        url: 'https://limee.pages.dev',
+        site_name: 'Limee',
+      },
+      twitter: {
+        card: 'summary_large_image',
+        title: 'Limee — Lavagna interattiva leggera per scuola e lavoro',
+        description: 'Limee: la lavagna interattiva per LIM, tablet e PC.',
+      },
     },
     nav: {
       features: 'Funzioni',
@@ -65,7 +78,7 @@ export const CONTENT = {
         {
           icon: 'ocr',
           title: 'Dalla scrittura al testo',
-          text: 'Riconoscimento locale della scrittura per rettificare appunti o convertirli in testo.',
+          text: 'Riconoscimento locale della scrittura per convertire gli appunti in testo modificabile.',
         },
         {
           icon: 'desktop',
@@ -146,13 +159,13 @@ export const CONTENT = {
     about: {
       eyebrow: 'Il progetto',
       title: 'Una lavagna aperta, leggera e fatta per la scuola',
-      text: 'Limee nasce dall’esperienza di Strumenti Didattici e dalla voglia di offrire una lavagna moderna che funzioni davvero ovunque: su un LIM, su un tablet o sul computer di casa. Il codice è pubblico su GitHub e l’elaborazione resta locale.',
+      text: 'Limee nasce dall’esperienza di limee box e dalla voglia di offrire una lavagna moderna che funzioni davvero ovunque: su un LIM, su un tablet o sul computer di casa. Il codice è pubblico su GitHub e l’elaborazione resta locale.',
       techTitle: 'Sotto il cofano',
       techText: 'Vue 3, Vite, Tauri 2 e ONNX Runtime Web. Un unico codice per web e desktop, con modello di riconoscimento incluso.',
       sponsorEyebrow: 'Ecosistema',
-      sponsorTitle: 'Scopri Strumenti Didattici',
+      sponsorTitle: 'Scopri limee box',
       sponsorText: 'Giochi, schede e strumenti per imparare creati per la scuola primaria. Visita il sito per scoprire tutte le attività didattiche.',
-      sponsorCta: 'Visita Strumenti Didattici',
+      sponsorCta: 'Visita limee box',
       sponsorNote: 'Il sito del progetto',
       licenseEyebrow: 'Licenza',
       licenseTitle: 'Libera e aperta, sotto AGPLv3',
@@ -161,13 +174,14 @@ export const CONTENT = {
     },
     footer: {
       tagline: 'Limee — la lavagna interattiva leggera per scuola e lavoro.',
-      madeBy: 'Realizzato da Romaruss · codice sorgente disponibile su GitHub',
+      madeBy: 'Realizzato da Massimo Russo · codice sorgente disponibile su GitHub',
+      star: 'Metti una stella su GitHub',
       links: 'Link',
       github: 'GitHub',
       releases: 'Release',
       license: 'Licenza AGPLv3',
       source: 'Codice sorgente',
-      sponsor: 'Strumenti Didattici',
+      sponsor: 'limee box',
     },
   },
   en: {
@@ -175,6 +189,19 @@ export const CONTENT = {
       title: 'Limee — Lightweight interactive whiteboard for classrooms and work',
       description:
         'Limee is an interactive whiteboard for classrooms, tablets and desktops. Use it online in your browser or download the desktop app for Windows, Linux and macOS.',
+      keywords: 'interactive whiteboard, classrooms, tools, limee box',
+      robots: 'index, follow',
+      openGraph: {
+        type: 'website',
+        locale: 'en_US',
+        url: 'https://limee.pages.dev',
+        site_name: 'Limee',
+      },
+      twitter: {
+        card: 'summary_large_image',
+        title: 'Limee — Lightweight interactive whiteboard for classrooms and work',
+        description: 'Limee is an interactive whiteboard for classrooms, tablets and desktops.',
+      },
     },
     nav: {
       features: 'Features',
@@ -220,7 +247,7 @@ export const CONTENT = {
         {
           icon: 'ocr',
           title: 'Handwriting to text',
-          text: 'Local handwriting recognition to clean up notes or convert them into text.',
+          text: 'Local handwriting recognition to convert notes into editable text.',
         },
         {
           icon: 'desktop',
@@ -301,13 +328,13 @@ export const CONTENT = {
     about: {
       eyebrow: 'The project',
       title: 'A lightweight, open whiteboard made for classrooms',
-      text: 'Limee grows out of the Strumenti Didattici experience and the wish to offer a modern whiteboard that truly works everywhere: on an interactive display, a tablet or a home computer. The code is public on GitHub and all processing stays local.',
+      text: 'Limee grows out of the limee box experience and the wish to offer a modern whiteboard that truly works everywhere: on an interactive display, a tablet or a home computer. The code is public on GitHub and all processing stays local.',
       techTitle: 'Under the hood',
       techText: 'Vue 3, Vite, Tauri 2 and ONNX Runtime Web. One codebase for web and desktop, with the recognition model included.',
       sponsorEyebrow: 'Ecosystem',
-      sponsorTitle: 'Discover Strumenti Didattici',
+      sponsorTitle: 'Discover limee box',
       sponsorText: 'Games, worksheets and learning tools made for primary school. Visit the site to explore all classroom activities.',
-      sponsorCta: 'Visit Strumenti Didattici',
+      sponsorCta: 'Visit limee box',
       sponsorNote: 'The project website',
       licenseEyebrow: 'License',
       licenseTitle: 'Free and open, under AGPLv3',
@@ -316,13 +343,14 @@ export const CONTENT = {
     },
     footer: {
       tagline: 'Limee — the lightweight interactive whiteboard for classrooms and work.',
-      madeBy: 'Made by Romaruss · source code available on GitHub',
+      madeBy: 'Made by Massimo Russo · source code available on GitHub',
+      star: 'Star on GitHub',
       links: 'Links',
       github: 'GitHub',
       releases: 'Releases',
       license: 'AGPLv3 license',
       source: 'Source code',
-      sponsor: 'Strumenti Didattici',
+      sponsor: 'limee box',
     },
   },
   fr: {
@@ -330,6 +358,19 @@ export const CONTENT = {
       title: 'Limee — Tableau blanc interactif léger pour la classe et le travail',
       description:
         'Limee est un tableau blanc interactif pour TBI, tablettes et ordinateurs. Utilisez-le en ligne dans votre navigateur ou téléchargez l’application de bureau pour Windows, Linux et macOS.',
+      keywords: 'tableau blanc interactif, TBI, classe, outils, limee box',
+      robots: 'index, follow',
+      openGraph: {
+        type: 'website',
+        locale: 'fr_FR',
+        url: 'https://limee.pages.dev',
+        site_name: 'Limee',
+      },
+      twitter: {
+        card: 'summary_large_image',
+        title: 'Limee — Tableau blanc interactif léger pour la classe et le travail',
+        description: 'Limee est un tableau blanc interactif pour TBI, tablettes et ordinateurs.',
+      },
     },
     nav: {
       features: 'Fonctions',
@@ -375,7 +416,7 @@ export const CONTENT = {
         {
           icon: 'ocr',
           title: 'De l’écriture au texte',
-          text: 'Reconnaissance locale de l’écriture pour corriger vos notes ou les convertir en texte.',
+          text: 'Reconnaissance locale de l’écriture pour convertir vos notes en texte modifiable.',
         },
         {
           icon: 'desktop',
@@ -456,13 +497,13 @@ export const CONTENT = {
     about: {
       eyebrow: 'Le projet',
       title: 'Un tableau blanc léger et ouvert, pensé pour la classe',
-      text: 'Limee est né de l’expérience de Strumenti Didattici et de l’envie d’offrir un tableau blanc moderne qui fonctionne vraiment partout : sur un TBI, une tablette ou un ordinateur à la maison. Le code est public sur GitHub et le traitement reste local.',
+      text: 'Limee est né de l’expérience de limee box et de l’envie d’offrir un tableau blanc moderne qui fonctionne vraiment partout : sur un TBI, une tablette ou un ordinateur à la maison. Le code est public sur GitHub et le traitement reste local.',
       techTitle: 'Sous le capot',
       techText: 'Vue 3, Vite, Tauri 2 et ONNX Runtime Web. Un seul code pour le web et le bureau, avec le modèle de reconnaissance inclus.',
       sponsorEyebrow: 'Écosystème',
-      sponsorTitle: 'Découvrir Strumenti Didattici',
+      sponsorTitle: 'Découvrir limee box',
       sponsorText: 'Jeux, fiches et outils d’apprentissage conçus pour l’école primaire. Visitez le site pour découvrir toutes les activités.',
-      sponsorCta: 'Visiter Strumenti Didattici',
+      sponsorCta: 'Visiter limee box',
       sponsorNote: 'Le site du projet',
       licenseEyebrow: 'Licence',
       licenseTitle: 'Libre et ouvert, sous AGPLv3',
@@ -471,13 +512,14 @@ export const CONTENT = {
     },
     footer: {
       tagline: 'Limee — le tableau blanc interactif léger pour la classe et le travail.',
-      madeBy: 'Réalisé par Romaruss · code source disponible sur GitHub',
+      madeBy: 'Réalisé par Massimo Russo · code source disponible sur GitHub',
+      star: 'Mettre une étoile sur GitHub',
       links: 'Liens',
       github: 'GitHub',
       releases: 'Versions',
       license: 'Licence AGPLv3',
       source: 'Code source',
-      sponsor: 'Strumenti Didattici',
+      sponsor: 'limee box',
     },
   },
   de: {
@@ -485,6 +527,19 @@ export const CONTENT = {
       title: 'Limee — Leichtes interaktives Whiteboard für Unterricht und Arbeit',
       description:
         'Limee ist ein interaktives Whiteboard für Unterricht, Tablets und Computer. Nutze es online im Browser oder lade die Desktop-App für Windows, Linux und macOS herunter.',
+      keywords: 'interaktives Whiteboard, Unterricht, Tools, limee box',
+      robots: 'index, follow',
+      openGraph: {
+        type: 'website',
+        locale: 'de_DE',
+        url: 'https://limee.pages.dev',
+        site_name: 'Limee',
+      },
+      twitter: {
+        card: 'summary_large_image',
+        title: 'Limee — Leichtes interaktives Whiteboard für Unterricht und Arbeit',
+        description: 'Limee ist ein interaktives Whiteboard für Unterricht, Tablets und Computer.',
+      },
     },
     nav: {
       features: 'Funktionen',
@@ -530,7 +585,7 @@ export const CONTENT = {
         {
           icon: 'ocr',
           title: 'Von Handschrift zu Text',
-          text: 'Lokale Handschrifterkennung, um Notizen zu bereinigen oder in Text umzuwandeln.',
+          text: 'Lokale Handschrifterkennung, um Notizen in bearbeitbaren Text umzuwandeln.',
         },
         {
           icon: 'desktop',
@@ -611,13 +666,13 @@ export const CONTENT = {
     about: {
       eyebrow: 'Das Projekt',
       title: 'Ein leichtes, offenes Whiteboard für den Unterricht',
-      text: 'Limee entstand aus der Erfahrung von Strumenti Didattici und dem Wunsch nach einem modernen Whiteboard, das wirklich überall funktioniert: am interaktiven Display, auf dem Tablet oder am Computer zu Hause. Der Code ist auf GitHub öffentlich und die Verarbeitung bleibt lokal.',
+      text: 'Limee entstand aus der Erfahrung von limee box und dem Wunsch nach einem modernen Whiteboard, das wirklich überall funktioniert: am interaktiven Display, auf dem Tablet oder am Computer zu Hause. Der Code ist auf GitHub öffentlich und die Verarbeitung bleibt lokal.',
       techTitle: 'Unter der Haube',
       techText: 'Vue 3, Vite, Tauri 2 und ONNX Runtime Web. Eine Codebasis für Web und Desktop, inklusive Erkennungsmodell.',
       sponsorEyebrow: 'Ökosystem',
-      sponsorTitle: 'Strumenti Didattici entdecken',
+      sponsorTitle: 'limee box entdecken',
       sponsorText: 'Spiele, Arbeitsblätter und Lernwerkzeuge für die Grundschule. Besuche die Website, um alle Unterrichtsaktivitäten zu entdecken.',
-      sponsorCta: 'Strumenti Didattici besuchen',
+      sponsorCta: 'limee box besuchen',
       sponsorNote: 'Die Projektwebsite',
       licenseEyebrow: 'Lizenz',
       licenseTitle: 'Frei und offen, unter AGPLv3',
@@ -626,13 +681,14 @@ export const CONTENT = {
     },
     footer: {
       tagline: 'Limee — das leichte interaktive Whiteboard für Unterricht und Arbeit.',
-      madeBy: 'Entwickelt von Romaruss · Quellcode auf GitHub verfügbar',
+      madeBy: 'Entwickelt von Massimo Russo · Quellcode auf GitHub verfügbar',
+      star: 'Auf GitHub mit Stern markieren',
       links: 'Links',
       github: 'GitHub',
       releases: 'Releases',
       license: 'AGPLv3-Lizenz',
       source: 'Quellcode',
-      sponsor: 'Strumenti Didattici',
+      sponsor: 'limee box',
     },
   },
 };

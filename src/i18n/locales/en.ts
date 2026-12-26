@@ -30,6 +30,7 @@ const en: Record<MessageKey, string> = {
   'app.webTransparencyClose': 'Close',
   'app.sourceCode': 'Source code',
   'app.license': 'AGPLv3 license',
+  'app.starGithub': 'Star on GitHub',
 
   'about.eyebrow': 'About',
   'about.title': 'About Limee',
@@ -41,7 +42,7 @@ const en: Record<MessageKey, string> = {
   'about.author': 'Author',
   'about.website': 'Website',
   'about.licenseNote': 'Free software released under the AGPL-3.0-only license.',
-  'about.copyright': 'Copyright © 2026 Romaruss',
+  'about.copyright': 'Copyright © 2026 Massimo Russo',
   'about.closeAria': 'Close About',
 
 
@@ -248,12 +249,6 @@ const en: Record<MessageKey, string> = {
   'options.customFillColor': 'Custom fill color',
   'options.textColorAria': 'Text color {color}',
   'options.customTextColor': 'Custom text color',
-  'options.straighten': 'Straighten handwriting',
-  'options.straightenNoStroke': 'Select handwriting to straighten',
-  'options.straightenPrompt':
-    'Recognised text (local, experimental). Edit it and confirm to straighten the handwriting:',
-  'options.straightenEmpty': 'Recognition did not produce any text to straighten',
-  'options.straightened': 'Handwriting straightened',
   'options.convertToText': 'Convert to text',
   'options.convertNoSelection': 'Select the elements to convert to text',
   'options.convertPrompt':

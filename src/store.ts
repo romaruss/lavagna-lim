@@ -11,14 +11,12 @@ import {
   cloneObjectsWithNewIds,
   eraseObjectAt,
   getObjectsBounds,
-  rotateObject,
 } from './geometry';
 import type {
   BoardObject,
   GeometryInstrument,
   GeometryInstrumentKind,
   PageBackground,
-  TextFont,
   TextObject,
   ToolId,
   WhiteboardDocument,
@@ -274,65 +272,10 @@ export const useWhiteboardStore = defineStore('whiteboard', () => {
     selectedIds.value = [];
   }
 
-  function straightenSelectedStrokes(): boolean {
-    const strokes = selectedObjects.value.filter(
-      (object): object is Extract<BoardObject, { type: 'stroke' }> =>
-        object.type === 'stroke',
-    );
-    if (!strokes.length) return false;
-    const points = strokes.flatMap((stroke) => stroke.points);
-    if (points.length < 3) return false;
-    const bounds = getObjectsBounds(strokes);
-    if (!bounds) return false;
-    const center = {
-      x: bounds.x + bounds.width / 2,
-      y: bounds.y + bounds.height / 2,
-    };
-    let sumX = 0;
-    let sumY = 0;
-    for (const point of points) {
-      sumX += point.x - center.x;
-      sumY += point.y - center.y;
-    }
-    const meanX = sumX / points.length;
-    const meanY = sumY / points.length;
-    let covXX = 0;
-    let covYY = 0;
-    let covXY = 0;
-    for (const point of points) {
-      const dx = point.x - center.x - meanX;
-      const dy = point.y - center.y - meanY;
-      covXX += dx * dx;
-      covYY += dy * dy;
-      covXY += dx * dy;
-    }
-    if (covXX - covYY === 0 && covXY === 0) return false;
-    let angle = 0.5 * Math.atan2(2 * covXY, covXX - covYY);
-    if (angle > Math.PI / 2) angle -= Math.PI;
-    if (angle < -Math.PI / 2) angle += Math.PI;
-    if (Math.abs(angle) > Math.PI / 3) {
-      angle = angle > 0 ? angle - Math.PI : angle + Math.PI;
-    }
-    if (Math.abs(angle) < 0.004) return false;
-    pushHistory();
-    const rotation = -angle;
-    const ids = new Set(strokes.map((stroke) => stroke.id));
-    const next = activePage.value.objects.map((object) =>
-      ids.has(object.id) ? rotateObject(object, center, rotation) : object,
-    );
-    replaceActiveObjects(next);
-    return true;
-  }
-
-  function replaceSelectedWithText(
-    text: string,
-    options?: { fontFamily?: TextFont; ids?: string[]; color?: string },
-  ): boolean {
+  function replaceSelectedWithText(text: string): boolean {
     const value = text.trim();
     if (!value) return false;
-    const selected = options?.ids
-      ? activePage.value.objects.filter((object) => options.ids?.includes(object.id))
-      : selectedObjects.value;
+    const selected = selectedObjects.value;
     const bounds = getObjectsBounds(selected);
     if (!bounds) return false;
     pushHistory();
@@ -342,12 +285,12 @@ export const useWhiteboardStore = defineStore('whiteboard', () => {
       x: bounds.x,
       y: bounds.y,
       text: value,
-      color: options?.color ?? settings.textColor,
+      color: settings.textColor,
       fontSize: Math.max(
         settings.textSize,
         Math.min(160, Math.round(bounds.height > 0 ? bounds.height : settings.textSize)),
       ),
-      fontFamily: options?.fontFamily ?? settings.textFont,
+      fontFamily: settings.textFont,
       rotation: 0,
     };
     const ids = new Set(selected.map((item) => item.id));
@@ -546,7 +489,6 @@ export const useWhiteboardStore = defineStore('whiteboard', () => {
     pasteClipboard,
     duplicateSelection,
     clearActivePage,
-    straightenSelectedStrokes,
     replaceSelectedWithText,
     eraseAt,
     updateBackground,

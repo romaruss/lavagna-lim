@@ -31,6 +31,7 @@ const de: Record<MessageKey, string> = {
   'app.webTransparencyClose': 'Schließen',
   'app.sourceCode': 'Quellcode',
   'app.license': 'AGPLv3-Lizenz',
+  'app.starGithub': 'Auf GitHub mit Stern markieren',
 
   'about.eyebrow': 'Über',
   'about.title': 'Über Limee',
@@ -42,7 +43,7 @@ const de: Record<MessageKey, string> = {
   'about.author': 'Autor',
   'about.website': 'Website',
   'about.licenseNote': 'Freie Software unter der Lizenz AGPL-3.0-only.',
-  'about.copyright': 'Copyright © 2026 Romaruss',
+  'about.copyright': 'Copyright © 2026 Massimo Russo',
   'about.closeAria': 'Über-Dialog schließen',
 
 
@@ -250,12 +251,6 @@ const de: Record<MessageKey, string> = {
   'options.customFillColor': 'Benutzerdefinierte Füllfarbe',
   'options.textColorAria': 'Textfarbe {color}',
   'options.customTextColor': 'Benutzerdefinierte Textfarbe',
-  'options.straighten': 'Handschrift begradigen',
-  'options.straightenNoStroke': 'Zum Begradigen eine Stiftschrift auswählen',
-  'options.straightenPrompt':
-    'Erkannter Text (lokal, experimentell). Korrigiere ihn und bestätige, um die Handschrift zu begradigen:',
-  'options.straightenEmpty': 'Die Erkennung hat keinen Text zum Begradigen ergeben',
-  'options.straightened': 'Schrift begradigt',
   'options.convertToText': 'In Text umwandeln',
   'options.convertNoSelection': 'Elemente zum Umwandeln in Text auswählen',
   'options.convertPrompt':

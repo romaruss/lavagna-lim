@@ -31,6 +31,7 @@ const fr: Record<MessageKey, string> = {
   'app.webTransparencyClose': 'Fermer',
   'app.sourceCode': 'Code source',
   'app.license': 'Licence AGPLv3',
+  'app.starGithub': 'Mettre une étoile sur GitHub',
 
   'about.eyebrow': 'À propos',
   'about.title': 'À propos de Limee',
@@ -42,7 +43,7 @@ const fr: Record<MessageKey, string> = {
   'about.author': 'Auteur',
   'about.website': 'Site web',
   'about.licenseNote': 'Logiciel libre distribué sous licence AGPL-3.0-only.',
-  'about.copyright': 'Copyright © 2026 Romaruss',
+  'about.copyright': 'Copyright © 2026 Massimo Russo',
   'about.closeAria': 'Fermer À propos',
 
 
@@ -252,12 +253,6 @@ const fr: Record<MessageKey, string> = {
   'options.customFillColor': 'Couleur de remplissage personnalisée',
   'options.textColorAria': 'Couleur du texte {color}',
   'options.customTextColor': 'Couleur de texte personnalisée',
-  'options.straighten': 'Redresser l’écriture',
-  'options.straightenNoStroke': 'Sélectionnez une écriture au stylo à redresser',
-  'options.straightenPrompt':
-    'Texte reconnu (local, expérimental). Corrigez-le et confirmez pour redresser l’écriture :',
-  'options.straightenEmpty': 'La reconnaissance n’a produit aucun texte à redresser',
-  'options.straightened': 'Écriture redressée',
   'options.convertToText': 'Convertir en texte',
   'options.convertNoSelection': 'Sélectionnez les éléments à convertir en texte',
   'options.convertPrompt':

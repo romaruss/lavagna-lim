@@ -2,7 +2,7 @@
 name = "limee"
 version = "2.0.1"
 description = "Limee — lightweight interactive whiteboard for classrooms, desktop and web"
-authors = ["Romaruss"]
+authors = ["Massimo Russo"]
 license = "AGPL-3.0-only"
 repository = "https://github.com/romaruss/limee"
 homepage = "https://limee.pages.dev"

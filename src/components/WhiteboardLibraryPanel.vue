@@ -241,6 +241,15 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
             >
               {{ t('app.license') }}
             </a>
+            <span aria-hidden="true">·</span>
+            <a
+              class="text-amber-700 underline-offset-2 hover:underline"
+              href="https://github.com/romaruss/limee"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              ⭐ {{ t('app.starGithub') }}
+            </a>
           </div>
           <button
             type="button"

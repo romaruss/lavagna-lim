@@ -37,8 +37,8 @@
   "bundle": {
     "active": true,
     "targets": "all",
-    "publisher": "Romaruss",
-    "copyright": "Copyright © 2026 Romaruss",
+    "publisher": "Massimo Russo",
+    "copyright": "Copyright © 2026 Massimo Russo",
     "license": "AGPL-3.0-only",
     "licenseFile": "../LICENSE",
     "homepage": "https://limee.pages.dev",

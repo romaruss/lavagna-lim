@@ -997,6 +997,11 @@ button:focus-visible {
   margin-top: 8px;
 }
 
+.footer-brand .footer-star {
+  margin-top: 14px;
+  gap: 6px;
+}
+
 .footer-title {
   margin: 0 0 10px;
   color: var(--ink);
